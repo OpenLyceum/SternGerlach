@@ -81,7 +81,6 @@
   },
   "controls": {
     "experiment": "Experiment",
-    "fire": "Fire",
     "singleParticle": "Single",
     "continuousBeam": "Continuous",
     "none": "None",
@@ -103,7 +102,6 @@
     "unknownPattern": "Unknown #{{number}}",
     "userState": "Custom…",
     "editAmplitudes": "Edit amplitudes…",
-    "apparatus": "Apparatus",
     "guidance": "Try this",
     "deadEndPattern": "Lost to filters/dead ends: {{percent}}%",
     "blockNone": "Open",
@@ -185,7 +183,6 @@
     "basisX": "X  (|+x⟩, |−x⟩)",
     "basisY": "Y  (|+y⟩, |−y⟩)",
     "userStatePreviewHeading": "Result in the Z basis:",
-    "basis": "Basis",
     "real": "Real",
     "imaginary": "Imaginary",
     "howToUseTitle": "How to Use This Simulation",
