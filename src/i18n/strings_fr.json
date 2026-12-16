@@ -172,6 +172,13 @@
       "blockerHelp": "Choisir Ouvert ou Bloquer sur un analyseur pour filtrer une composante de spin",
       "comboHeading": "Listes déroulantes",
       "sliderHeading": "Ajuster les valeurs"
+    },
+    "responses": {
+      "experimentChangedPattern": "Expérience réglée sur {{experiment}}.",
+      "doNPattern": "{{count}} atomes tirés. {{total}} atomes détectés.",
+      "countsReset": "Tous les compteurs ont été remis à zéro.",
+      "watchOn": "Observation activée : la mesure du chemin fait disparaître la superposition.",
+      "watchOff": "Observation désactivée : la recombinaison cohérente est permise."
     }
   },
   "dialogs": {

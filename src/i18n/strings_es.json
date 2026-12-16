@@ -172,6 +172,13 @@
       "blockerHelp": "Elige Abierto o Bloquear en un analizador para filtrar un componente de espín",
       "comboHeading": "Cuadros combinados",
       "sliderHeading": "Ajustar valores"
+    },
+    "responses": {
+      "experimentChangedPattern": "Experimento ajustado a {{experiment}}.",
+      "doNPattern": "Se dispararon {{count}} átomos. {{total}} átomos detectados.",
+      "countsReset": "Todos los contadores se restablecieron a cero.",
+      "watchOn": "Observación activada: medir el camino colapsa la superposición.",
+      "watchOff": "Observación desactivada: se permite la recombinación coherente."
     }
   },
   "dialogs": {

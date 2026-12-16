@@ -10,9 +10,11 @@
 
 import { DerivedProperty, DynamicProperty, PatternStringProperty } from "scenerystack/axon";
 import { roundSymmetric } from "scenerystack/dot";
+import { StringUtils } from "scenerystack/phetcommon";
 import type { Node } from "scenerystack/scenery";
 import { HBox, HSeparator, RichText, Text, VBox } from "scenerystack/scenery";
 import { Checkbox, ComboBox, RectangularPushButton } from "scenerystack/sun";
+import { Utterance } from "scenerystack/utterance-queue";
 import {
   FLAT_RECTANGULAR_BUTTON_OPTIONS,
   LIGHT_SURFACE_TEXT_FILL,
@@ -116,7 +118,12 @@ export class ExperimentControlPanel extends SternGerlachPanel {
         fill: SternGerlachColors.textColorProperty,
         maxWidth: 180,
       }),
-      { ...checkboxOptions, accessibleName: a11y.controls.watchCheckboxStringProperty },
+      {
+        ...checkboxOptions,
+        accessibleName: a11y.controls.watchCheckboxStringProperty,
+        accessibleContextResponseChecked: a11y.responses.watchOnStringProperty,
+        accessibleContextResponseUnchecked: a11y.responses.watchOffStringProperty,
+      },
     );
 
     const expectedValuesCheckbox = new Checkbox(
@@ -132,13 +139,22 @@ export class ExperimentControlPanel extends SternGerlachPanel {
     const doNButtons = DO_N_SIZES.map((count) => {
       const labelProperty = new PatternStringProperty(controls.doNPatternStringProperty, { count });
       const accessibleName = new PatternStringProperty(a11y.controls.doNButtonPatternStringProperty, { count });
-      return new RectangularPushButton({
+      const button = new RectangularPushButton({
         ...FLAT_RECTANGULAR_BUTTON_OPTIONS,
         baseColor: SternGerlachColors.controlSurfaceColorProperty,
         content: new Text(labelProperty, { font: FONTS.CONTROL, fill: LIGHT_SURFACE_TEXT_FILL }),
-        listener: () => model.doN(count),
+        listener: () => {
+          model.doN(count);
+          button.addAccessibleContextResponse(
+            StringUtils.fillIn(a11y.responses.doNPatternStringProperty.value, {
+              count: String(count),
+              total: String(model.totalDetectedProperty.value),
+            }),
+          );
+        },
         accessibleName,
       });
+      return button;
     });
     const doNRow = new HBox({ children: doNButtons, spacing: SPACING.CONTROL_ROW });
 
@@ -146,7 +162,10 @@ export class ExperimentControlPanel extends SternGerlachPanel {
       ...FLAT_RECTANGULAR_BUTTON_OPTIONS,
       baseColor: SternGerlachColors.controlSurfaceColorProperty,
       content: new Text(controls.resetCountsStringProperty, { font: FONTS.CONTROL, fill: LIGHT_SURFACE_TEXT_FILL }),
-      listener: () => model.clearCounters(),
+      listener: () => {
+        model.clearCounters();
+        resetCountsButton.addAccessibleContextResponse(a11y.responses.countsResetStringProperty);
+      },
       accessibleName: a11y.controls.resetCountsButtonStringProperty,
     });
 
@@ -171,5 +190,18 @@ export class ExperimentControlPanel extends SternGerlachPanel {
       }),
       { minWidth: 210 },
     );
+
+    const experimentUtterance = new Utterance();
+    const announceExperiment = (experiment: ExperimentDefinition): void => {
+      experimentUtterance.alert = StringUtils.fillIn(a11y.responses.experimentChangedPatternStringProperty.value, {
+        experiment: strings.getExperimentNameProperty(experiment.nameKey).value,
+      });
+      this.addAccessibleContextResponse(experimentUtterance);
+    };
+    model.experimentProperty.lazyLink(announceExperiment);
+
+    this.disposeEmitter.addListener(() => {
+      model.experimentProperty.unlink(announceExperiment);
+    });
   }
 }

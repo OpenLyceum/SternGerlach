@@ -172,6 +172,13 @@
       "blockerHelp": "Choose Open or Block on an analyzer to filter a spin component",
       "comboHeading": "Combo boxes",
       "sliderHeading": "Adjust values"
+    },
+    "responses": {
+      "experimentChangedPattern": "Experiment set to {{experiment}}.",
+      "doNPattern": "Fired {{count}} atoms. {{total}} atoms detected.",
+      "countsReset": "All counters reset to zero.",
+      "watchOn": "Watch on: which-path measurement collapses superposition.",
+      "watchOff": "Watch off: coherent recombination allowed."
     }
   },
   "dialogs": {
