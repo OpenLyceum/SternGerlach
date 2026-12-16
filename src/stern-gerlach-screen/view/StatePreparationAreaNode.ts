@@ -11,7 +11,6 @@ import { DerivedProperty, PatternStringProperty, Property, type TReadOnlyPropert
 import { toFixed } from "scenerystack/dot";
 import { StringUtils } from "scenerystack/phetcommon";
 import { HBox, Node, RichText, Text, VBox } from "scenerystack/scenery";
-import { PhetFont } from "scenerystack/scenery-phet";
 import { ComboBox, RectangularPushButton } from "scenerystack/sun";
 import { SpinSystem } from "../../common/quantum/SpinSystem.js";
 import {
@@ -27,6 +26,7 @@ import {
   SIM_COMBO_BOX_OPTIONS,
 } from "../../common/SternGerlachButtonOptions.js";
 import { SternGerlachPanel } from "../../common/SternGerlachPanel.js";
+import { FONTS, MARGINS, SPACING } from "../../common/SternGerlachViewConstants.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import SternGerlachColors from "../../SternGerlachColors.js";
 import { InitialStateSetting } from "../model/InitialStateSetting.js";
@@ -60,7 +60,7 @@ export class StatePreparationAreaNode extends SternGerlachPanel {
     const a11y = strings.getA11yStrings();
 
     const title = new Text(controls.initialStateStringProperty, {
-      font: new PhetFont({ size: 14, weight: "bold" }),
+      font: FONTS.LABEL_BOLD,
       fill: SternGerlachColors.textColorProperty,
     });
 
@@ -71,15 +71,15 @@ export class StatePreparationAreaNode extends SternGerlachPanel {
         return {
           value: choice,
           createNode: () =>
-            new Text(labelProperty, { font: new PhetFont(14), fill: LIGHT_SURFACE_TEXT_FILL, maxWidth: 160 }),
+            new Text(labelProperty, { font: FONTS.LABEL, fill: LIGHT_SURFACE_TEXT_FILL, maxWidth: 160 }),
           accessibleName: labelProperty,
         };
       }),
       listParent,
       {
         ...SIM_COMBO_BOX_OPTIONS,
-        xMargin: 10,
-        yMargin: 7,
+        xMargin: MARGINS.COMBO_X,
+        yMargin: MARGINS.COMBO_Y,
         accessibleName: a11y.controls.initialStateComboBoxStringProperty,
       },
     );
@@ -89,7 +89,7 @@ export class StatePreparationAreaNode extends SternGerlachPanel {
       ...FLAT_RECTANGULAR_BUTTON_OPTIONS,
       baseColor: SternGerlachColors.controlSurfaceColorProperty,
       content: new Text(controls.editAmplitudesStringProperty, {
-        font: new PhetFont(13),
+        font: FONTS.CONTROL,
         fill: LIGHT_SURFACE_TEXT_FILL,
         maxWidth: 180,
       }),
@@ -103,7 +103,7 @@ export class StatePreparationAreaNode extends SternGerlachPanel {
     const blochWrapper = new Node({ children: [blochSphere] });
 
     const ketText = new RichText("", {
-      font: new PhetFont({ size: 15, weight: "bold" }),
+      font: FONTS.READOUT_BOLD,
       fill: SternGerlachColors.accentColorProperty,
       align: "left",
       lineWrap: 220,
@@ -111,13 +111,13 @@ export class StatePreparationAreaNode extends SternGerlachPanel {
     });
 
     const probabilityText = new Text("", {
-      font: new PhetFont(13),
+      font: FONTS.CONTROL,
       fill: SternGerlachColors.textColorProperty,
       maxWidth: 220,
     });
 
     const statusText = new Text("", {
-      font: new PhetFont(12),
+      font: FONTS.SMALL,
       fill: SternGerlachColors.textColorProperty,
       maxWidth: 220,
     });
@@ -164,19 +164,19 @@ export class StatePreparationAreaNode extends SternGerlachPanel {
 
     const content = new VBox({
       align: "left",
-      spacing: 8,
+      spacing: SPACING.PANEL_ROW,
       children: [
         title,
         initialStateComboBox,
         editUserStateButton,
         new HBox({
-          spacing: 12,
+          spacing: SPACING.STATE_SECTIONS,
           align: "top",
           children: [
             blochWrapper,
             new VBox({
               align: "left",
-              spacing: 4,
+              spacing: SPACING.CAPTION,
               children: [statusText, ketText, probabilityText],
             }),
           ],

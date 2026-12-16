@@ -14,8 +14,9 @@ import { Multilink } from "scenerystack/axon";
 import { Vector2 } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
 import { Node, Path, RichText, Text } from "scenerystack/scenery";
-import { ArrowNode, PhetFont, ShadedSphereNode } from "scenerystack/scenery-phet";
+import { ArrowNode, ShadedSphereNode } from "scenerystack/scenery-phet";
 import { disposeOwnedChildren } from "../../../common/disposeOwnedChildren.js";
+import { FONTS } from "../../../common/SternGerlachViewConstants.js";
 import { StringManager } from "../../../i18n/StringManager.js";
 import SternGerlachColors from "../../../SternGerlachColors.js";
 
@@ -25,8 +26,8 @@ const EQUATOR_INCLINATION = (10 * Math.PI) / 180;
 /** Azimuthal offset so +X is not edge-on (radians). */
 const X_AXIS_OFFSET = (20 * Math.PI) / 180;
 const AXIS_DASH = [3, 3];
-const LABEL_FONT = new PhetFont({ size: 12, weight: "bold" });
-const ANGLE_LABEL_FONT = new PhetFont({ size: 13, weight: "bold" });
+const LABEL_FONT = FONTS.RADIO_LABEL;
+const ANGLE_LABEL_FONT = FONTS.SUBHEADING;
 
 export class DirectionSphereNode extends Node {
   private readonly disposeDirectionSphereNode: () => void;

@@ -19,8 +19,8 @@ import { toFixed } from "scenerystack/dot";
 import { StringUtils } from "scenerystack/phetcommon";
 import type { TColor } from "scenerystack/scenery";
 import { Line, Node, Rectangle, Text } from "scenerystack/scenery";
-import { PhetFont } from "scenerystack/scenery-phet";
 import { disposeOwnedChildren } from "../../../common/disposeOwnedChildren.js";
+import { FONTS } from "../../../common/SternGerlachViewConstants.js";
 import { StringManager } from "../../../i18n/StringManager.js";
 import SternGerlachColors from "../../../SternGerlachColors.js";
 import { MODEL_VIEW_SCALE } from "../../../SternGerlachConstants.js";
@@ -87,19 +87,19 @@ export class CounterNode extends Node {
     this.addChild(expectedLine);
 
     const countText = new Text("0", {
-      font: new PhetFont({ size: 15, weight: "bold" }),
+      font: FONTS.READOUT_BOLD,
       fill: SternGerlachColors.controlSurfaceTextColorProperty,
     });
     this.addChild(countText);
 
     const percentText = new Text("", {
-      font: new PhetFont(11),
+      font: FONTS.CAPTION,
       fill: SternGerlachColors.controlSurfaceTextColorProperty,
     });
     this.addChild(percentText);
 
     const sampleText = new Text("", {
-      font: new PhetFont(10),
+      font: FONTS.DEVICE_DETAIL,
       fill: SternGerlachColors.controlSurfaceTextColorProperty,
     });
     this.addChild(sampleText);

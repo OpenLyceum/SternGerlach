@@ -8,8 +8,8 @@
  */
 
 import { RichText, VBox } from "scenerystack/scenery";
-import { PhetFont } from "scenerystack/scenery-phet";
 import { SternGerlachDialog } from "../../../common/SternGerlachDialog.js";
+import { FONTS, SPACING } from "../../../common/SternGerlachViewConstants.js";
 import { StringManager } from "../../../i18n/StringManager.js";
 import SternGerlachColors from "../../../SternGerlachColors.js";
 
@@ -21,7 +21,7 @@ export class HowToUseDialog extends SternGerlachDialog {
     const strings = StringManager.getInstance();
     const dialogs = strings.getDialogs();
 
-    const stepFont = new PhetFont(14);
+    const stepFont = FONTS.LABEL;
     const stepFill = SternGerlachColors.textColorProperty;
     const steps = [
       dialogs.howToUseStep1StringProperty,
@@ -40,14 +40,14 @@ export class HowToUseDialog extends SternGerlachDialog {
     );
 
     const content = new VBox({
-      spacing: 14,
+      spacing: SPACING.DIALOG_SECTIONS,
       align: "left",
       children: steps,
     });
 
     super(content, {
       title: new RichText(dialogs.howToUseTitleStringProperty, {
-        font: new PhetFont({ size: 20, weight: "bold" }),
+        font: FONTS.TITLE,
         fill: SternGerlachColors.textColorProperty,
       }),
     });

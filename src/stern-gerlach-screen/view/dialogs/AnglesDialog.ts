@@ -13,10 +13,11 @@
 import type { NumberProperty, TReadOnlyProperty } from "scenerystack/axon";
 import { Dimension2, type Range, roundToInterval, toDegrees, toFixed } from "scenerystack/dot";
 import { HBox, Text, VBox } from "scenerystack/scenery";
-import { MathSymbols, NumberControl, PhetFont } from "scenerystack/scenery-phet";
+import { MathSymbols, NumberControl } from "scenerystack/scenery-phet";
 import { disposeOwnedChildren } from "../../../common/disposeOwnedChildren.js";
 import { FLAT_RECTANGULAR_BUTTON_OPTIONS } from "../../../common/SternGerlachButtonOptions.js";
 import { SternGerlachDialog } from "../../../common/SternGerlachDialog.js";
+import { FONTS, SPACING } from "../../../common/SternGerlachViewConstants.js";
 import { StringManager } from "../../../i18n/StringManager.js";
 import SternGerlachColors from "../../../SternGerlachColors.js";
 import { DIRECTION_PHI_RANGE, DIRECTION_THETA_RANGE } from "../../../SternGerlachConstants.js";
@@ -29,7 +30,7 @@ const SLIDER_STEP = Math.PI / 12;
 /** Spacing between unlabeled minor ticks. */
 const MINOR_TICK_SPACING = Math.PI / 4;
 
-const TICK_FONT = new PhetFont(12);
+const TICK_FONT = FONTS.SMALL;
 
 /** Angles are stored in radians but read out in whole degrees, which students can compare directly. */
 function formatDegrees(radians: number): string {
@@ -53,13 +54,13 @@ function angleControl(
   return new NumberControl(title, property, range, {
     delta: ANGLE_DELTA,
     titleNodeOptions: {
-      font: new PhetFont(16),
+      font: FONTS.ANGLE,
       fill: SternGerlachColors.textColorProperty,
     },
     numberDisplayOptions: {
       numberFormatter: formatDegrees,
       textOptions: {
-        font: new PhetFont(15),
+        font: FONTS.READOUT,
         fill: SternGerlachColors.controlSurfaceTextColorProperty,
       },
       backgroundFill: SternGerlachColors.controlSurfaceColorProperty,
@@ -101,12 +102,12 @@ export class AnglesDialog extends SternGerlachDialog {
     const a11y = strings.getA11yStrings();
 
     const content = new HBox({
-      spacing: 24,
+      spacing: SPACING.ANGLE_SECTIONS,
       align: "center",
       children: [
         new DirectionSphereNode(thetaProperty, phiProperty),
         new VBox({
-          spacing: 18,
+          spacing: SPACING.ANGLE_CONTROLS,
           align: "left",
           children: [
             angleControl(
@@ -139,7 +140,7 @@ export class AnglesDialog extends SternGerlachDialog {
     });
 
     const title = new Text(dialogs.anglesTitleStringProperty, {
-      font: new PhetFont({ size: 20, weight: "bold" }),
+      font: FONTS.TITLE,
       fill: SternGerlachColors.textColorProperty,
     });
     super(content, { title });

@@ -19,10 +19,10 @@
 import type { Property } from "scenerystack/axon";
 import { Dimension2, Range } from "scenerystack/dot";
 import { Circle, LinearGradient, Node, Rectangle, Text } from "scenerystack/scenery";
-import { PhetFont } from "scenerystack/scenery-phet";
 import { AquaRadioButtonGroup, HSlider, RoundPushButton } from "scenerystack/sun";
 import { disposeOwnedChildren } from "../../../common/disposeOwnedChildren.js";
 import { FLAT_BUTTON_APPEARANCE_OPTIONS } from "../../../common/SternGerlachButtonOptions.js";
+import { FONTS, SPACING } from "../../../common/SternGerlachViewConstants.js";
 import { StringManager } from "../../../i18n/StringManager.js";
 import SternGerlachColors from "../../../SternGerlachColors.js";
 import { CONTINUOUS_RATE_RANGE, MODEL_VIEW_SCALE } from "../../../SternGerlachConstants.js";
@@ -87,7 +87,7 @@ export class SourceNode extends Node {
         accessibleName: a11y.controls.emissionRateSliderStringProperty,
       },
     );
-    const labelFont = new PhetFont(11);
+    const labelFont = FONTS.CAPTION;
     const labelFill = SternGerlachColors.controlSurfaceTextColorProperty;
     rateSlider.addMajorTick(
       CONTINUOUS_RATE_RANGE.min,
@@ -103,7 +103,7 @@ export class SourceNode extends Node {
     this.addChild(sliderWrapper);
 
     // Mode selector below the body — labels keep Single vs Continuous visually distinct.
-    const radioFont = new PhetFont({ size: 12, weight: "bold" });
+    const radioFont = FONTS.RADIO_LABEL;
     const modeRadioGroup = new AquaRadioButtonGroup(
       source.sourceModeProperty as Property<SourceMode>,
       [
@@ -118,7 +118,7 @@ export class SourceNode extends Node {
       ],
       {
         orientation: "vertical",
-        spacing: 6,
+        spacing: SPACING.CONTROL_ROW,
         radioButtonOptions: { radius: 7 },
         accessibleName: a11y.controls.sourceModeRadioGroupStringProperty,
       },

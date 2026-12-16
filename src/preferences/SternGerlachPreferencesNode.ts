@@ -7,9 +7,9 @@
  */
 
 import { Text, VBox } from "scenerystack/scenery";
-import { PhetFont } from "scenerystack/scenery-phet";
 import { Checkbox } from "scenerystack/sun";
 import type { Tandem } from "scenerystack/tandem";
+import { FONTS, SPACING } from "../common/SternGerlachViewConstants.js";
 import { StringManager } from "../i18n/StringManager.js";
 import SternGerlachColors from "../SternGerlachColors.js";
 import SternGerlachNamespace from "../SternGerlachNamespace.js";
@@ -24,33 +24,33 @@ export class SternGerlachPreferencesNode extends VBox {
     const prefStrings = StringManager.getInstance().getPreferences();
 
     const header = new Text(prefStrings.titleStringProperty, {
-      font: new PhetFont({ size: 18, weight: "bold" }),
+      font: FONTS.PREFERENCES_TITLE,
       fill: PREFERENCES_TEXT_FILL,
     });
 
     const spinOneCheckbox = new Checkbox(
       preferencesModel.spinOneEnabledProperty,
       new Text(prefStrings.spinOneEnableStringProperty, {
-        font: new PhetFont(14),
+        font: FONTS.LABEL,
         fill: PREFERENCES_TEXT_FILL,
       }),
       {
         checkboxColor: PREFERENCES_TEXT_FILL,
         checkboxColorBackground: PREFERENCES_CONTROL_BACKGROUND,
-        spacing: 8,
+        spacing: SPACING.PANEL_ROW,
         ...(tandem && { tandem: tandem.createTandem("spinOneCheckbox") }),
       },
     );
 
     const spinOneDescription = new Text(prefStrings.spinOneEnableDescriptionStringProperty, {
-      font: new PhetFont(12),
+      font: FONTS.SMALL,
       fill: PREFERENCES_TEXT_FILL,
       maxWidth: 400,
     });
 
     super({
       align: "left",
-      spacing: 8,
+      spacing: SPACING.PANEL_ROW,
       children: [header, spinOneCheckbox, spinOneDescription],
     });
   }

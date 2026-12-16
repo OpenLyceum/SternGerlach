@@ -9,10 +9,10 @@
 
 import type { Property, TReadOnlyProperty } from "scenerystack/axon";
 import { Text } from "scenerystack/scenery";
-import { PhetFont } from "scenerystack/scenery-phet";
 import { AquaRadioButtonGroup } from "scenerystack/sun";
 import { SpinSystem } from "../../../common/quantum/SpinSystem.js";
 import { SternGerlachPanel } from "../../../common/SternGerlachPanel.js";
+import { FONTS, MARGINS, SPACING } from "../../../common/SternGerlachViewConstants.js";
 import { StringManager } from "../../../i18n/StringManager.js";
 import SternGerlachColors from "../../../SternGerlachColors.js";
 
@@ -22,7 +22,7 @@ export class SourceSystemChooserNode extends SternGerlachPanel {
     const systems = strings.getSystems();
     const a11y = strings.getA11yStrings();
 
-    const radioFont = new PhetFont({ size: 12, weight: "bold" });
+    const radioFont = FONTS.RADIO_LABEL;
     const labelFill = SternGerlachColors.textColorProperty;
 
     const radioGroup = new AquaRadioButtonGroup(
@@ -39,12 +39,12 @@ export class SourceSystemChooserNode extends SternGerlachPanel {
       ],
       {
         orientation: "vertical",
-        spacing: 6,
+        spacing: SPACING.CONTROL_ROW,
         radioButtonOptions: { radius: 7 },
         accessibleName: a11y.controls.systemRadioGroupStringProperty,
       },
     );
 
-    super(radioGroup, { xMargin: 8, yMargin: 8, visibleProperty: spinOneEnabledProperty });
+    super(radioGroup, { xMargin: MARGINS.TOOL_X, yMargin: MARGINS.SYSTEM_Y, visibleProperty: spinOneEnabledProperty });
   }
 }

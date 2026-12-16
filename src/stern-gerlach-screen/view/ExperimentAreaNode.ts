@@ -28,10 +28,10 @@ import {
   RichText,
   Text,
 } from "scenerystack/scenery";
-import { PhetFont } from "scenerystack/scenery-phet";
 import { RectangularPushButton, RectangularRadioButtonGroup } from "scenerystack/sun";
 import { AnalyzerType } from "../../common/quantum/AnalyzerType.js";
 import { FLAT_RECTANGULAR_BUTTON_OPTIONS, LIGHT_SURFACE_TEXT_FILL } from "../../common/SternGerlachButtonOptions.js";
+import { FONTS, MARGINS, SPACING } from "../../common/SternGerlachViewConstants.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import SternGerlachColors from "../../SternGerlachColors.js";
 import {
@@ -441,7 +441,7 @@ export class ExperimentAreaNode extends Node {
         value: NO_BLOCKED_OUTPUT,
         createNode: () =>
           new Text(controls.blockNoneStringProperty, {
-            font: new PhetFont(10),
+            font: FONTS.DEVICE_DETAIL,
             fill: SternGerlachColors.controlSurfaceTextColorProperty,
           }),
       },
@@ -449,7 +449,7 @@ export class ExperimentAreaNode extends Node {
         value: 0,
         createNode: () =>
           new Text(controls.blockUpStringProperty, {
-            font: new PhetFont(10),
+            font: FONTS.DEVICE_DETAIL,
             fill: SternGerlachColors.controlSurfaceTextColorProperty,
           }),
       },
@@ -457,7 +457,7 @@ export class ExperimentAreaNode extends Node {
         value: 1,
         createNode: () =>
           new Text(controls.blockDownStringProperty, {
-            font: new PhetFont(10),
+            font: FONTS.DEVICE_DETAIL,
             fill: SternGerlachColors.controlSurfaceTextColorProperty,
           }),
       },
@@ -467,7 +467,7 @@ export class ExperimentAreaNode extends Node {
         value: 2,
         createNode: () =>
           new Text(controls.blockZeroStringProperty, {
-            font: new PhetFont(10),
+            font: FONTS.DEVICE_DETAIL,
             fill: SternGerlachColors.controlSurfaceTextColorProperty,
           }),
       });
@@ -475,11 +475,11 @@ export class ExperimentAreaNode extends Node {
 
     const group = new RectangularRadioButtonGroup(analyzer.blockedOutputProperty, items, {
       orientation: "horizontal",
-      spacing: 2,
+      spacing: SPACING.COMPACT_DEVICE,
       radioButtonOptions: {
         baseColor: SternGerlachColors.controlSurfaceColorProperty,
-        xMargin: 4,
-        yMargin: 2,
+        xMargin: MARGINS.COMPACT_X,
+        yMargin: MARGINS.COMPACT_Y,
       },
       accessibleName: a11y.controls.blockerRadioGroupStringProperty,
     });
@@ -501,19 +501,19 @@ export class ExperimentAreaNode extends Node {
         value: type,
         createNode: () =>
           new RichText(labelMarkup(type), {
-            font: new PhetFont(12),
+            font: FONTS.SMALL,
             fill: SternGerlachColors.controlSurfaceTextColorProperty,
           }),
       })),
       {
         orientation: "horizontal",
-        spacing: 3,
+        spacing: SPACING.DIRECTION_CHOICES,
         // Do not spread FLAT_RECTANGULAR_BUTTON_OPTIONS: that uses ButtonNode.FlatAppearanceStrategy,
         // which lacks SELECTED/DESELECTED. RectangularRadioButton already defaults to its own flat strategy.
         radioButtonOptions: {
           baseColor: SternGerlachColors.controlSurfaceColorProperty,
-          xMargin: 5,
-          yMargin: 3,
+          xMargin: MARGINS.DIRECTION_X,
+          yMargin: MARGINS.SMALL_Y,
         },
         accessibleName,
       },
@@ -537,7 +537,7 @@ export class ExperimentAreaNode extends Node {
     const isDirectionTypeProperty = new DerivedProperty([device.typeProperty], (type) => type === AnalyzerType.N);
 
     const label = new Text(controls.anglesStringProperty, {
-      font: new PhetFont(10),
+      font: FONTS.DEVICE_DETAIL,
       fill: LIGHT_SURFACE_TEXT_FILL,
     });
     const button = new RectangularPushButton({
@@ -563,7 +563,7 @@ export class ExperimentAreaNode extends Node {
   private createDeleteButton(device: ExperimentDevice, visual: Node): Node {
     const strings = StringManager.getInstance();
     const label = new Text(strings.getControls().deleteMarkStringProperty, {
-      font: new PhetFont({ size: 13, weight: "bold" }),
+      font: FONTS.SUBHEADING,
       fill: SternGerlachColors.analyzerLabelFillProperty,
     });
     const button = new Rectangle(0, 0, 18, 18, {

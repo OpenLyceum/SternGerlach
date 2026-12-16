@@ -17,10 +17,10 @@
 import type { Emitter, TReadOnlyProperty } from "scenerystack/axon";
 import { Shape } from "scenerystack/kite";
 import { Circle, LinearGradient, Node, Path, Rectangle, RichText } from "scenerystack/scenery";
-import { PhetFont } from "scenerystack/scenery-phet";
 import { disposeOwnedChildren } from "../../../common/disposeOwnedChildren.js";
 import type { AnalyzerType } from "../../../common/quantum/AnalyzerType.js";
 import type { SpinSystem } from "../../../common/quantum/SpinSystem.js";
+import { FONTS } from "../../../common/SternGerlachViewConstants.js";
 import SternGerlachColors from "../../../SternGerlachColors.js";
 import { MODEL_VIEW_SCALE } from "../../../SternGerlachConstants.js";
 import type { Analyzer } from "../../model/devices/Analyzer.js";
@@ -77,7 +77,7 @@ export class AnalyzerNode extends Node {
     this.addChild(curvesLayer);
 
     const label = new RichText("", {
-      font: new PhetFont({ size: 22, weight: "bold" }),
+      font: FONTS.ANALYZER,
       fill: SternGerlachColors.analyzerLabelFillProperty,
     });
     this.addChild(label);

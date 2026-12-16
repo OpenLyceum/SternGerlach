@@ -2,7 +2,7 @@
  * SternGerlachKeyboardHelpContent.ts
  *
  * Content for the keyboard-help dialog (the "?" button in the navigation bar).
- * Covers basic navigation, combo boxes and sliders, firing atoms, and builder-mode
+ * Covers basic navigation, combo boxes, sliders and spinners, firing atoms, and builder-mode
  * drag / wire / delete interactions.
  */
 
@@ -13,6 +13,7 @@ import {
   KeyboardHelpSection,
   KeyboardHelpSectionRow,
   SliderControlsKeyboardHelpSection,
+  SpinnerControlsKeyboardHelpSection,
   TextKeyNode,
   TwoColumnKeyboardHelpContent,
 } from "scenerystack/scenery-phet";
@@ -64,7 +65,13 @@ export class SternGerlachKeyboardHelpContent extends TwoColumnKeyboardHelpConten
       new ComboBoxKeyboardHelpSection({ headingString: a11y.comboHeadingStringProperty }),
       new SliderControlsKeyboardHelpSection({ headingStringProperty: a11y.sliderHeadingStringProperty }),
     ];
-    const right = [fireAtomsSection(), builderSection(), wireSection(), blockerSection()];
+    const right = [
+      new SpinnerControlsKeyboardHelpSection(),
+      fireAtomsSection(),
+      builderSection(),
+      wireSection(),
+      blockerSection(),
+    ];
     super(left, right);
     KeyboardHelpSection.alignHelpSectionIcons([...left, ...right]);
   }

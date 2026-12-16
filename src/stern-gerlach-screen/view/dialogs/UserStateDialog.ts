@@ -18,7 +18,6 @@ import {
 } from "scenerystack/axon";
 import { Range, toFixed } from "scenerystack/dot";
 import { GridBox, HSeparator, type Node, RichText, Text, VBox } from "scenerystack/scenery";
-import { PhetFont } from "scenerystack/scenery-phet";
 import { AquaRadioButtonGroup, NumberSpinner } from "scenerystack/sun";
 import { AnalyzerType } from "../../../common/quantum/AnalyzerType.js";
 import type { OperatorTable } from "../../../common/quantum/OperatorTable.js";
@@ -31,6 +30,7 @@ import {
 } from "../../../common/quantum/StateDisplay.js";
 import { FLAT_RECTANGULAR_BUTTON_OPTIONS } from "../../../common/SternGerlachButtonOptions.js";
 import { SternGerlachDialog } from "../../../common/SternGerlachDialog.js";
+import { FONTS, MARGINS, SPACING } from "../../../common/SternGerlachViewConstants.js";
 import { StringManager } from "../../../i18n/StringManager.js";
 import SternGerlachColors from "../../../SternGerlachColors.js";
 import type { UserStateModel } from "../../model/UserStateModel.js";
@@ -48,13 +48,13 @@ function amplitudeSpinner(property: NumberProperty, accessibleName: TReadOnlyPro
       decimalPlaces: 2,
       align: "center",
       textOptions: {
-        font: new PhetFont(14),
+        font: FONTS.LABEL,
         fill: SternGerlachColors.controlSurfaceTextColorProperty,
       },
       backgroundFill: SternGerlachColors.controlSurfaceColorProperty,
       backgroundStroke: SternGerlachColors.panelBorderColorProperty,
-      xMargin: 6,
-      yMargin: 3,
+      xMargin: MARGINS.AMPLITUDE_X,
+      yMargin: MARGINS.SMALL_Y,
     },
     arrowButtonOptions: {
       ...FLAT_RECTANGULAR_BUTTON_OPTIONS,
@@ -75,13 +75,13 @@ export class UserStateDialog extends SternGerlachDialog {
     const stateStrings = strings.getStatePreparation();
     const a11y = strings.getA11yStrings();
 
-    const labelFont = new PhetFont(14);
-    const boldFont = new PhetFont({ size: 14, weight: "bold" });
+    const labelFont = FONTS.LABEL;
+    const boldFont = FONTS.LABEL_BOLD;
     const labelFill = SternGerlachColors.textColorProperty;
     const mutedFill = SternGerlachColors.accentColorProperty;
 
     const intro = new RichText(dialogs.userStateIntroStringProperty, {
-      font: new PhetFont(13),
+      font: FONTS.CONTROL,
       fill: labelFill,
       lineWrap: 420,
       leading: 3,
@@ -105,14 +105,14 @@ export class UserStateDialog extends SternGerlachDialog {
       })),
       {
         orientation: "horizontal",
-        spacing: 16,
+        spacing: SPACING.BASIS_CHOICES,
         radioButtonOptions: { radius: 8 },
         accessibleName: a11y.controls.userStateBasisRadioGroupStringProperty,
       },
     );
 
     const ketLabels: Text[] = [];
-    const grid = new GridBox({ xSpacing: 14, ySpacing: 10 });
+    const grid = new GridBox({ xSpacing: SPACING.AMPLITUDE_COLUMNS, ySpacing: SPACING.AMPLITUDE_ROWS });
     grid.addChild(
       new Text(dialogs.realStringProperty, { font: boldFont, fill: labelFill, layoutOptions: { column: 1, row: 0 } }),
     );
@@ -128,7 +128,7 @@ export class UserStateDialog extends SternGerlachDialog {
       // Plain string: refreshKetLabels below rewrites it from the basis and system, which a
       // derived (read-only) string Property would reject.
       const ketLabel = new Text("", {
-        font: new PhetFont({ size: 16, weight: "bold" }),
+        font: FONTS.HEADING,
         fill: mutedFill,
         layoutOptions: { column: 0, row: index + 1 },
       });
@@ -178,7 +178,7 @@ export class UserStateDialog extends SternGerlachDialog {
     });
 
     const previewKet = new RichText("|ψ⟩ = |+z⟩", {
-      font: new PhetFont(15),
+      font: FONTS.READOUT,
       fill: mutedFill,
       align: "left",
       lineWrap: 420,
@@ -186,7 +186,7 @@ export class UserStateDialog extends SternGerlachDialog {
     });
 
     const previewProbs = new Text("", {
-      font: new PhetFont(13),
+      font: FONTS.CONTROL,
       fill: labelFill,
       maxWidth: 420,
     });
@@ -214,21 +214,21 @@ export class UserStateDialog extends SternGerlachDialog {
     stateStrings.probabilityPatternStringProperty.link(updatePreview);
 
     const content = new VBox({
-      spacing: 14,
+      spacing: SPACING.DIALOG_SECTIONS,
       align: "left",
       children: [
         intro,
-        new VBox({ spacing: 8, align: "left", children: [basisLabel, basisGroup] }),
+        new VBox({ spacing: SPACING.PANEL_ROW, align: "left", children: [basisLabel, basisGroup] }),
         new HSeparator(),
         grid,
         new HSeparator(),
-        new VBox({ spacing: 6, align: "left", children: [previewHeading, previewKet, previewProbs] }),
+        new VBox({ spacing: SPACING.CONTROL_ROW, align: "left", children: [previewHeading, previewKet, previewProbs] }),
       ],
     });
 
     super(content, {
       title: new Text(dialogs.userStateTitleStringProperty, {
-        font: new PhetFont({ size: 20, weight: "bold" }),
+        font: FONTS.TITLE,
         fill: SternGerlachColors.textColorProperty,
       }),
     });

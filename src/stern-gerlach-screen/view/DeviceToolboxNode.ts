@@ -24,9 +24,9 @@ import {
   type TPaint,
   VBox,
 } from "scenerystack/scenery";
-import { PhetFont } from "scenerystack/scenery-phet";
 import { LIGHT_SURFACE_TEXT_FILL } from "../../common/SternGerlachButtonOptions.js";
 import { SternGerlachPanel } from "../../common/SternGerlachPanel.js";
+import { FONTS, MARGINS, SPACING } from "../../common/SternGerlachViewConstants.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import SternGerlachColors from "../../SternGerlachColors.js";
 
@@ -56,7 +56,7 @@ function boxIcon(fill: TPaint, labelMarkup: string): Node {
     fill,
   });
   const label = new RichText(labelMarkup, {
-    font: new PhetFont({ size: 13, weight: "bold" }),
+    font: FONTS.SUBHEADING,
     fill: SternGerlachColors.analyzerLabelFillProperty,
   });
   label.center = box.center;
@@ -119,8 +119,8 @@ export class DeviceToolboxNode extends SternGerlachPanel {
       handlers: ToolboxItemHandlers,
     ): Node => {
       const content = new VBox({
-        spacing: 4,
-        children: [icon, new Text(label, { font: new PhetFont(11), fill: LIGHT_SURFACE_TEXT_FILL, maxWidth: 74 })],
+        spacing: SPACING.CAPTION,
+        children: [icon, new Text(label, { font: FONTS.CAPTION, fill: LIGHT_SURFACE_TEXT_FILL, maxWidth: 74 })],
       });
 
       // A rounded control-surface background that tracks the content bounds (localized labels vary).
@@ -148,7 +148,7 @@ export class DeviceToolboxNode extends SternGerlachPanel {
 
     // A compact horizontal strip of the three device icons, sized to sit clear of the board.
     const row = new HBox({
-      spacing: 6,
+      spacing: SPACING.CONTROL_ROW,
       children: [
         makeItem(
           analyzerIcon(),
@@ -171,6 +171,6 @@ export class DeviceToolboxNode extends SternGerlachPanel {
       ],
     });
 
-    super(row, { visibleProperty: isCustomProperty, xMargin: 8, yMargin: 6 });
+    super(row, { visibleProperty: isCustomProperty, xMargin: MARGINS.TOOL_X, yMargin: MARGINS.TOOLBOX_Y });
   }
 }

@@ -12,7 +12,6 @@ import { DerivedProperty, DynamicProperty, PatternStringProperty } from "scenery
 import { roundSymmetric } from "scenerystack/dot";
 import type { Node } from "scenerystack/scenery";
 import { HBox, HSeparator, RichText, Text, VBox } from "scenerystack/scenery";
-import { PhetFont } from "scenerystack/scenery-phet";
 import { Checkbox, ComboBox, RectangularPushButton } from "scenerystack/sun";
 import {
   FLAT_RECTANGULAR_BUTTON_OPTIONS,
@@ -20,6 +19,7 @@ import {
   SIM_COMBO_BOX_OPTIONS,
 } from "../../common/SternGerlachButtonOptions.js";
 import { SternGerlachPanel } from "../../common/SternGerlachPanel.js";
+import { FONTS, MARGINS, SPACING } from "../../common/SternGerlachViewConstants.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import SternGerlachColors from "../../SternGerlachColors.js";
 import { ExperimentDefinition } from "../model/ExperimentDefinition.js";
@@ -42,7 +42,7 @@ export class ExperimentControlPanel extends SternGerlachPanel {
     const a11y = strings.getA11yStrings();
 
     const title = new Text(controls.experimentStringProperty, {
-      font: new PhetFont({ size: 16, weight: "bold" }),
+      font: FONTS.HEADING,
       fill: SternGerlachColors.textColorProperty,
     });
 
@@ -52,7 +52,7 @@ export class ExperimentControlPanel extends SternGerlachPanel {
         value: choice,
         createNode: () =>
           new Text(strings.getExperimentNameProperty(choice.nameKey), {
-            font: new PhetFont(14),
+            font: FONTS.LABEL,
             fill: LIGHT_SURFACE_TEXT_FILL,
             maxWidth: 170,
           }),
@@ -61,8 +61,8 @@ export class ExperimentControlPanel extends SternGerlachPanel {
       listParent,
       {
         ...SIM_COMBO_BOX_OPTIONS,
-        xMargin: 10,
-        yMargin: 7,
+        xMargin: MARGINS.COMBO_X,
+        yMargin: MARGINS.COMBO_Y,
         accessibleName: a11y.controls.experimentComboBoxStringProperty,
       },
     );
@@ -72,7 +72,7 @@ export class ExperimentControlPanel extends SternGerlachPanel {
       derive: (experiment) => strings.getExperimentNotationProperty(experiment.notationKey),
     });
     const notationText = new Text(notationProperty, {
-      font: new PhetFont({ size: 13, weight: "bold" }),
+      font: FONTS.SUBHEADING,
       fill: SternGerlachColors.accentColorProperty,
       maxWidth: 190,
     });
@@ -81,11 +81,11 @@ export class ExperimentControlPanel extends SternGerlachPanel {
       derive: (experiment) => strings.getExperimentGuidanceProperty(experiment.guidanceKey),
     });
     const guidanceLabel = new Text(controls.guidanceStringProperty, {
-      font: new PhetFont({ size: 12, weight: "bold" }),
+      font: FONTS.RADIO_LABEL,
       fill: SternGerlachColors.textColorProperty,
     });
     const guidanceText = new RichText(guidanceProperty, {
-      font: new PhetFont(11),
+      font: FONTS.CAPTION,
       fill: SternGerlachColors.textColorProperty,
       lineWrap: GUIDANCE_LINE_WRAP,
       leading: 3,
@@ -97,7 +97,7 @@ export class ExperimentControlPanel extends SternGerlachPanel {
     const deadEndText = new Text(
       new PatternStringProperty(controls.deadEndPatternStringProperty, { percent: deadEndPercentProperty }),
       {
-        font: new PhetFont(11),
+        font: FONTS.CAPTION,
         fill: SternGerlachColors.textColorProperty,
         maxWidth: 190,
       },
@@ -106,13 +106,13 @@ export class ExperimentControlPanel extends SternGerlachPanel {
     const checkboxOptions = {
       checkboxColor: SternGerlachColors.textColorProperty,
       checkboxColorBackground: SternGerlachColors.panelBackgroundColorProperty,
-      spacing: 8,
+      spacing: SPACING.PANEL_ROW,
     };
 
     const watchCheckbox = new Checkbox(
       model.watchProperty,
       new Text(controls.watchStringProperty, {
-        font: new PhetFont(14),
+        font: FONTS.LABEL,
         fill: SternGerlachColors.textColorProperty,
         maxWidth: 180,
       }),
@@ -122,7 +122,7 @@ export class ExperimentControlPanel extends SternGerlachPanel {
     const expectedValuesCheckbox = new Checkbox(
       model.expectedValuesVisibleProperty,
       new Text(controls.expectedValuesStringProperty, {
-        font: new PhetFont(14),
+        font: FONTS.LABEL,
         fill: SternGerlachColors.textColorProperty,
         maxWidth: 180,
       }),
@@ -135,17 +135,17 @@ export class ExperimentControlPanel extends SternGerlachPanel {
       return new RectangularPushButton({
         ...FLAT_RECTANGULAR_BUTTON_OPTIONS,
         baseColor: SternGerlachColors.controlSurfaceColorProperty,
-        content: new Text(labelProperty, { font: new PhetFont(13), fill: LIGHT_SURFACE_TEXT_FILL }),
+        content: new Text(labelProperty, { font: FONTS.CONTROL, fill: LIGHT_SURFACE_TEXT_FILL }),
         listener: () => model.doN(count),
         accessibleName,
       });
     });
-    const doNRow = new HBox({ children: doNButtons, spacing: 6 });
+    const doNRow = new HBox({ children: doNButtons, spacing: SPACING.CONTROL_ROW });
 
     const resetCountsButton = new RectangularPushButton({
       ...FLAT_RECTANGULAR_BUTTON_OPTIONS,
       baseColor: SternGerlachColors.controlSurfaceColorProperty,
-      content: new Text(controls.resetCountsStringProperty, { font: new PhetFont(13), fill: LIGHT_SURFACE_TEXT_FILL }),
+      content: new Text(controls.resetCountsStringProperty, { font: FONTS.CONTROL, fill: LIGHT_SURFACE_TEXT_FILL }),
       listener: () => model.clearCounters(),
       accessibleName: a11y.controls.resetCountsButtonStringProperty,
     });
@@ -167,7 +167,7 @@ export class ExperimentControlPanel extends SternGerlachPanel {
           resetCountsButton,
         ],
         align: "left",
-        spacing: 8,
+        spacing: SPACING.PANEL_ROW,
       }),
       { minWidth: 210 },
     );

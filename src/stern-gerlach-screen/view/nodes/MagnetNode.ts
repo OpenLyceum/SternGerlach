@@ -12,12 +12,12 @@
 import { Property, type TReadOnlyProperty } from "scenerystack/axon";
 import { Range } from "scenerystack/dot";
 import { Node, Rectangle, RichText, Text, VBox } from "scenerystack/scenery";
-import { PhetFont } from "scenerystack/scenery-phet";
 import { NumberSpinner } from "scenerystack/sun";
 import { disposeOwnedChildren } from "../../../common/disposeOwnedChildren.js";
 import type { AnalyzerType } from "../../../common/quantum/AnalyzerType.js";
 import type { SpinSystem } from "../../../common/quantum/SpinSystem.js";
 import { FLAT_RECTANGULAR_BUTTON_OPTIONS } from "../../../common/SternGerlachButtonOptions.js";
+import { FONTS, MARGINS, SPACING } from "../../../common/SternGerlachViewConstants.js";
 import { StringManager } from "../../../i18n/StringManager.js";
 import SternGerlachColors from "../../../SternGerlachColors.js";
 import { MAGNET_FIELD_NUMBER_MAX, MODEL_VIEW_SCALE } from "../../../SternGerlachConstants.js";
@@ -52,7 +52,7 @@ export class MagnetNode extends Node {
     this.addChild(body);
 
     const label = new RichText("", {
-      font: new PhetFont({ size: 20, weight: "bold" }),
+      font: FONTS.TITLE,
       fill: SternGerlachColors.analyzerLabelFillProperty,
       centerX: 0,
       centerY: -halfHeight * 0.35,
@@ -69,13 +69,13 @@ export class MagnetNode extends Node {
         numberDisplayOptions: {
           align: "center",
           textOptions: {
-            font: new PhetFont(13),
+            font: FONTS.CONTROL,
             fill: SternGerlachColors.controlSurfaceTextColorProperty,
           },
           backgroundFill: SternGerlachColors.controlSurfaceColorProperty,
           backgroundStroke: SternGerlachColors.panelBorderColorProperty,
-          xMargin: 4,
-          yMargin: 2,
+          xMargin: MARGINS.COMPACT_X,
+          yMargin: MARGINS.COMPACT_Y,
         },
         arrowButtonOptions: {
           ...FLAT_RECTANGULAR_BUTTON_OPTIONS,
@@ -86,10 +86,10 @@ export class MagnetNode extends Node {
     );
 
     const fieldControl = new VBox({
-      spacing: 2,
+      spacing: SPACING.COMPACT_DEVICE,
       children: [
         new Text(controls.fieldStrengthStringProperty, {
-          font: new PhetFont(11),
+          font: FONTS.CAPTION,
           fill: SternGerlachColors.controlSurfaceTextColorProperty,
         }),
         fieldSpinner,

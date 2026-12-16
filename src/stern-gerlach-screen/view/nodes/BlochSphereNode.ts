@@ -8,9 +8,9 @@
 import type { TReadOnlyProperty } from "scenerystack/axon";
 import { Shape } from "scenerystack/kite";
 import { Circle, Line, Node, Path, RichText } from "scenerystack/scenery";
-import { PhetFont } from "scenerystack/scenery-phet";
 import { disposeOwnedChildren } from "../../../common/disposeOwnedChildren.js";
 import type { BlochVector } from "../../../common/quantum/StateDisplay.js";
+import { FONTS } from "../../../common/SternGerlachViewConstants.js";
 import SternGerlachColors from "../../../SternGerlachColors.js";
 
 const RADIUS = 48;
@@ -52,7 +52,7 @@ export class BlochSphereNode extends Node {
       }),
     );
 
-    const labelFont = new PhetFont(11);
+    const labelFont = FONTS.CAPTION;
     const labelFill = SternGerlachColors.controlSurfaceTextColorProperty;
     const zPlus = new RichText("|+⟩", { font: labelFont, fill: labelFill });
     zPlus.centerX = 0;

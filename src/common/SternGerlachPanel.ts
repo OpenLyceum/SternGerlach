@@ -30,6 +30,7 @@ import type { Node } from "scenerystack/scenery";
 import { Panel, type PanelOptions } from "scenerystack/sun";
 import SternGerlachColors from "../SternGerlachColors.js";
 import { PANEL_CORNER_RADIUS } from "../SternGerlachConstants.js";
+import { MARGINS } from "./SternGerlachViewConstants.js";
 
 export type SternGerlachPanelOptions = PanelOptions;
 
@@ -40,8 +41,8 @@ export class SternGerlachPanel extends Panel {
         fill: SternGerlachColors.panelBackgroundColorProperty,
         stroke: SternGerlachColors.panelBorderColorProperty,
         cornerRadius: PANEL_CORNER_RADIUS,
-        xMargin: 12,
-        yMargin: 10,
+        xMargin: MARGINS.PANEL_X,
+        yMargin: MARGINS.PANEL_Y,
       },
       providedOptions,
     );
