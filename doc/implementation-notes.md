@@ -64,24 +64,47 @@ model never touches scenery.
 - `SternGerlachPanel` — pre-themed panel; all control panels use it so projector-mode switching is automatic.
 - `SternGerlachDialog` — pre-themed dialog wrapper used by all dialogs.
 - `SternGerlachButtonOptions` — flat button/combo-box option bundles (see `AGENTS.md` for usage rules).
-- `TimeModel` — composable play/pause + elapsed-time model, composed into `SternGerlachModel`.
+- `TimeModel` — template-owned composable play/pause + elapsed-time model, composed into `SternGerlachModel` via the options API (`new TimeModel({ initiallyPlaying: true })`).
+- `src/common/disposeOwnedChildren.ts` — collects and disposes an exclusively owned child tree before/during disposal while skipping `RichText`'s pooled internal nodes.
+- `src/preferences/SternGerlachPreferencesModel.ts` — holds `spinOneEnabledProperty` (seeded from `?spinOne` in `src/preferences/sternGerlachQueryParameters.ts`), constructed in `src/main.ts` and passed to the screen and `SternGerlachPreferencesNode`.
+- `src/i18n/StringManager.ts` — uses typed `Readonly<Record<string, ReadOnlyProperty<string>>>` lookups for preset experiment names, notation, and guidance.
 
 ## Disposal conventions
 
 Device and wire view nodes are rebuilt whenever the graph changes, so every such node registers
-its unlinks/listener removals on `disposeEmitter` (or a `dispose...` closure) — see
-`AnalyzerNode`, `CounterNode`, `WireNode`, and the listeners wired in
-`ExperimentAreaNode.createDeviceNode`/`makeEditable`. Screen-lifetime nodes (panels, toolbox,
-chrome) intentionally never dispose.
+its unlinks/listener removals on `disposeEmitter` (or a `dispose...` closure) and disposes its owned
+visuals via `disposeOwnedChildren` — see `AnalyzerNode`, `BlochSphereNode`, `CounterNode`,
+`DirectionSphereNode`, `MagnetNode`, `SourceNode`, `WireNode`, and `AnglesDialog` (which disposes
+`content` via `disposeOwnedChildren`, then `content` and `title`). `ExperimentAreaNode` also disposes
+per-device controls and bindings created in `createDeviceNode`/`makeEditable` (including
+`barFillProperty`, angles button `label`/`AnglesDialog`/`isDirectionType`, and delete button
+`label`/`fireListener`). Screen-lifetime nodes (panels, toolbox, chrome) intentionally never dispose.
 
 ## Testing
 
-`npm test` (vitest, requires Node ≥ 22 — see `.nvmrc`):
+`npm test` (vitest, requires Node ≥ 26 — see `.nvmrc`; TypeScript scripts run natively with `node`
+instead of `tsx`):
 
 - `tests/quantum/` — operator/eigenvector invariants, vector/matrix algebra, Sn lookup purity
 - `tests/model/` — engine physics invariants, preset pedagogy, Monte-Carlo vs analytic
   agreement ("multiple n̂ devices with different angles"), model configuration/reset/snapshot
-- `tests/memory-leak.test.ts` — fleet-standard WeakRef/GC regression suite
+- `tests/view/` — `ExperimentAreaNode.test.ts` (rebuild coalescing + disposal leaks),
+  `UserStateDialog.test.ts` (construction with assertions enabled), using `tests/view/simStub.ts`
+- `tests/TimeModel.test.ts` — template `TimeModel` options API
+- `tests/memory-leak.test.ts` — fleet-standard WeakRef/GC regression suite covering `TimeModel`,
+  `AnglesDialog`, `BlochSphereNode`, `DirectionSphereNode`, `AnalyzerNode`, `CounterNode`,
+  `MagnetNode`, `SourceNode`, and `WireNode`
+
+Additional verification harnesses:
+
+- Architecture & dead-code checks: `npm run check:architecture` (dependency-cruiser),
+  `npm run test:architecture` (`tests/architecture.node-test.ts`, `tests/biome-plugins.node-test.ts`),
+  `npm run check:unused` (knip).
+- Leak soaks (run by hand, not in CI): `npm run test:soak` runs `npm run test:soak:headless`
+  (`tests/soak/headless.soak.ts` + `tests/helpers/headlessSoak.ts`) and `npm run test:soak:browser`
+  (`tests/soak/browser.spec.ts`); `npm run test:soak:long` runs the extended 60-round soak
+  (`SOAK_ROUNDS=60`).
+- Playwright fuzzing: `npm run test:fuzz` (`test:fuzz:quick`, `test:fuzz:long` via `tests/fuzz/fuzz.spec.ts`).
 
 ## Multi-screen simulations
 
