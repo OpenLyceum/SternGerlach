@@ -39,7 +39,7 @@ export class DirectionSphereNode extends Node {
   public constructor(thetaProperty: TReadOnlyProperty<number>, phiProperty: TReadOnlyProperty<number>) {
     super({ pickable: false });
 
-    const controls = StringManager.getInstance().getControls();
+    const controls = StringManager.getInstance().getControlStrings();
     const axisStroke = SternGerlachColors.experimentAreaStrokeProperty;
     const textFill = SternGerlachColors.textColorProperty;
     const directionFill = SternGerlachColors.particleColorProperty;

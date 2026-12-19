@@ -116,9 +116,9 @@ describe("ExperimentAreaNode child disposal", () => {
     const strings = StringManager.getInstance();
     const properties = [
       ...Object.values(SternGerlachColors),
-      ...Object.values(strings.getControls()),
-      ...Object.values(strings.getDialogs()),
-      ...Object.values(strings.getA11yStrings().controls),
+      ...Object.values(strings.getControlStrings()),
+      ...Object.values(strings.getDialogStrings()),
+      ...Object.values(strings.getSimA11yStrings().controls),
     ];
     await expectNoListenerGrowth(properties, () => model.reset(), { rounds: 10 });
     // Exercise magnets, n-hat dialogs, builder labels, and both output counts. End in
@@ -139,7 +139,7 @@ describe("ExperimentAreaNode child disposal", () => {
 
   it("does not accumulate listeners on localized strings across device-layer rebuilds", () => {
     const { model } = customModelWithView();
-    const builderStrings = StringManager.getInstance().getA11yStrings().builder;
+    const builderStrings = StringManager.getInstance().getSimA11yStrings().builder;
     const portPattern = builderStrings.outputPortPatternStringProperty;
     const deleteName = builderStrings.deleteDeviceButtonStringProperty;
 
@@ -162,7 +162,7 @@ describe("ExperimentAreaNode child disposal", () => {
 describe("ExperimentAreaNode direction controls", () => {
   /** Visible "Angles…" buttons anywhere under the board. */
   function visibleAnglesButtons(root: Node): number {
-    const anglesName = StringManager.getInstance().getA11yStrings().controls.anglesButtonStringProperty;
+    const anglesName = StringManager.getInstance().getSimA11yStrings().controls.anglesButtonStringProperty;
     let count = 0;
     const visit = (node: Node): void => {
       if (!node.visible) {

@@ -113,74 +113,6 @@
     "axisPlusY": "+Y",
     "axisPlusZ": "+Z"
   },
-  "a11y": {
-    "screenSummary": {
-      "playArea": "The play area shows an initial-state panel near the particle source, wired through Stern–Gerlach analyzers and magnets to particle counters on the experiment board, with optional exit blockers. When enabled in Preferences, a quantum-system chooser appears on the source. Animated magenta dots represent atoms in flight. In Custom mode you can add devices, drag them into place, and wire output ports to input ports.",
-      "controlArea": "The control area has an experiment preset chooser with apparatus notation and guidance, watch and expected-value toggles, analytic Do-N batch buttons, and Reset Counts. Reset All returns the simulation to its starting state.",
-      "interactionHint": "Choose an experiment, set the initial state near the source, optionally block an analyzer exit, then fire atoms through the analyzers and compare counter statistics with the expected values."
-    },
-    "currentDetailsPattern": "{{experiment}}, {{system}} system. Initial state: {{initialState}}. Atoms detected: {{total}}. Watch is {{watchStatus}}. Lost probability: {{deadEnd}}%.",
-    "currentDetailsBuilderSuffix": " Builder mode is active.",
-    "watchOn": "on",
-    "watchOff": "off",
-    "controls": {
-      "experimentComboBox": "Experiment preset",
-      "fireButton": "Fire one atom",
-      "sourceModeRadioGroup": "Source mode",
-      "emissionRateSlider": "Beam intensity",
-      "expectedValuesCheckbox": "Show expected-value lines on the counters",
-      "resetCountsButton": "Reset all counters to zero",
-      "doNButtonPattern": "Fire {{count}} atoms at once",
-      "watchCheckbox": "Watch which path each atom takes",
-      "magnetFieldSpinner": "Magnet field dial",
-      "magnetFieldSpinnerHelp": "Sets the precession dial from 0 to 99; a spin-1 state turns a full circle every 72 steps, a spin-½ state every 36. This is a dial position, not a physical field strength in tesla or gauss.",
-      "anglesButton": "Open direction-angle controls",
-      "thetaControl": "Polar angle theta",
-      "phiControl": "Azimuthal angle phi",
-      "systemRadioGroup": "Quantum system on the particle source",
-      "analyzerToolboxItem": "Add an analyzer to the board",
-      "magnetToolboxItem": "Add a magnet to the board",
-      "counterToolboxItem": "Add a counter to the board",
-      "initialStateComboBox": "Initial state",
-      "editUserStateButton": "Edit the custom prepared-state amplitudes",
-      "userStateBasisRadioGroup": "Basis used to enter the custom amplitudes",
-      "userStateRealPattern": "Real part of amplitude {{index}}",
-      "userStateImagPattern": "Imaginary part of amplitude {{index}}",
-      "statePreparationRegion": "Initial-state preparation",
-      "blockerRadioGroup": "Block an analyzer exit",
-      "howToUseButton": "Open how-to-use guide"
-    },
-    "builder": {
-      "analyzerTypeComboBox": "Analyzer measurement direction",
-      "magnetTypeRadioGroup": "Magnet field direction",
-      "deleteDeviceButton": "Delete this device",
-      "sourceDevice": "Particle source",
-      "analyzerDevice": "Stern–Gerlach analyzer",
-      "magnetDevice": "Magnet",
-      "counterDevice": "Particle counter",
-      "outputPortPattern": "Output port {{index}}, press Enter or Space to cycle its connection"
-    },
-    "keyboardHelp": {
-      "fireHeading": "Fire atoms",
-      "fireAtom": "Fire one atom from the source",
-      "buildHeading": "Builder mode",
-      "moveDevice": "Move a device on the board",
-      "deleteDevice": "Delete the focused device",
-      "wireHeading": "Wire devices",
-      "dragWire": "Cycle an output port's connection through the possible targets",
-      "blockerHeading": "Exit blockers",
-      "blockerHelp": "Choose Open or Block on an analyzer to filter a spin component",
-      "comboHeading": "Combo boxes",
-      "sliderHeading": "Adjust values"
-    },
-    "responses": {
-      "experimentChangedPattern": "Experiment set to {{experiment}}.",
-      "doNPattern": "Fired {{count}} atoms. {{total}} atoms detected.",
-      "countsReset": "All counters reset to zero.",
-      "watchOn": "Watch on: which-path measurement collapses superposition.",
-      "watchOff": "Watch off: coherent recombination allowed."
-    }
-  },
   "dialogs": {
     "anglesTitle": "Direction Angles",
     "userStateTitle": "Prepare a Custom State",
@@ -202,6 +134,76 @@
   "systems": {
     "spinHalf": "Spin ½",
     "spinOne": "Spin 1"
+  },
+  "a11y": {
+    "sim": {
+      "screenSummary": {
+        "playArea": "The play area shows an initial-state panel near the particle source, wired through Stern–Gerlach analyzers and magnets to particle counters on the experiment board, with optional exit blockers. When enabled in Preferences, a quantum-system chooser appears on the source. Animated magenta dots represent atoms in flight. In Custom mode you can add devices, drag them into place, and wire output ports to input ports.",
+        "controlArea": "The control area has an experiment preset chooser with apparatus notation and guidance, watch and expected-value toggles, analytic Do-N batch buttons, and Reset Counts. Reset All returns the simulation to its starting state.",
+        "interactionHint": "Choose an experiment, set the initial state near the source, optionally block an analyzer exit, then fire atoms through the analyzers and compare counter statistics with the expected values."
+      },
+      "currentDetailsPattern": "{{experiment}}, {{system}} system. Initial state: {{initialState}}. Atoms detected: {{total}}. Watch is {{watchStatus}}. Lost probability: {{deadEnd}}%.",
+      "currentDetailsBuilderSuffix": " Builder mode is active.",
+      "watchOn": "on",
+      "watchOff": "off",
+      "controls": {
+        "experimentComboBox": "Experiment preset",
+        "fireButton": "Fire one atom",
+        "sourceModeRadioGroup": "Source mode",
+        "emissionRateSlider": "Beam intensity",
+        "expectedValuesCheckbox": "Show expected-value lines on the counters",
+        "resetCountsButton": "Reset all counters to zero",
+        "doNButtonPattern": "Fire {{count}} atoms at once",
+        "watchCheckbox": "Watch which path each atom takes",
+        "magnetFieldSpinner": "Magnet field dial",
+        "magnetFieldSpinnerHelp": "Sets the precession dial from 0 to 99; a spin-1 state turns a full circle every 72 steps, a spin-½ state every 36. This is a dial position, not a physical field strength in tesla or gauss.",
+        "anglesButton": "Open direction-angle controls",
+        "thetaControl": "Polar angle theta",
+        "phiControl": "Azimuthal angle phi",
+        "systemRadioGroup": "Quantum system on the particle source",
+        "analyzerToolboxItem": "Add an analyzer to the board",
+        "magnetToolboxItem": "Add a magnet to the board",
+        "counterToolboxItem": "Add a counter to the board",
+        "initialStateComboBox": "Initial state",
+        "editUserStateButton": "Edit the custom prepared-state amplitudes",
+        "userStateBasisRadioGroup": "Basis used to enter the custom amplitudes",
+        "userStateRealPattern": "Real part of amplitude {{index}}",
+        "userStateImagPattern": "Imaginary part of amplitude {{index}}",
+        "statePreparationRegion": "Initial-state preparation",
+        "blockerRadioGroup": "Block an analyzer exit",
+        "howToUseButton": "Open how-to-use guide"
+      },
+      "builder": {
+        "analyzerTypeComboBox": "Analyzer measurement direction",
+        "magnetTypeRadioGroup": "Magnet field direction",
+        "deleteDeviceButton": "Delete this device",
+        "sourceDevice": "Particle source",
+        "analyzerDevice": "Stern–Gerlach analyzer",
+        "magnetDevice": "Magnet",
+        "counterDevice": "Particle counter",
+        "outputPortPattern": "Output port {{index}}, press Enter or Space to cycle its connection"
+      },
+      "keyboardHelp": {
+        "fireHeading": "Fire atoms",
+        "fireAtom": "Fire one atom from the source",
+        "buildHeading": "Builder mode",
+        "moveDevice": "Move a device on the board",
+        "deleteDevice": "Delete the focused device",
+        "wireHeading": "Wire devices",
+        "dragWire": "Cycle an output port's connection through the possible targets",
+        "blockerHeading": "Exit blockers",
+        "blockerHelp": "Choose Open or Block on an analyzer to filter a spin component",
+        "comboHeading": "Combo boxes",
+        "sliderHeading": "Adjust values"
+      },
+      "responses": {
+        "experimentChangedPattern": "Experiment set to {{experiment}}.",
+        "doNPattern": "Fired {{count}} atoms. {{total}} atoms detected.",
+        "countsReset": "All counters reset to zero.",
+        "watchOn": "Watch on: which-path measurement collapses superposition.",
+        "watchOff": "Watch off: coherent recombination allowed."
+      }
+    }
   },
   "preferences": {
     "title": "Simulation",

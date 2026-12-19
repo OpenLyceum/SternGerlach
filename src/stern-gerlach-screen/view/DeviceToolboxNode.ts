@@ -107,8 +107,8 @@ function counterIcon(): Node {
 export class DeviceToolboxNode extends SternGerlachPanel {
   public constructor(isCustomProperty: TReadOnlyProperty<boolean>, callbacks: ToolboxCallbacks) {
     const strings = StringManager.getInstance();
-    const toolbox = strings.getToolbox();
-    const a11y = strings.getA11yStrings();
+    const toolbox = strings.getToolboxStrings();
+    const a11y = strings.getSimA11yStrings();
 
     // Each item is a full-icon creator node: drag it out to spawn a device under the pointer
     // (a real board device takes over the drag), or activate it by keyboard/click.

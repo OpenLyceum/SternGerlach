@@ -113,74 +113,6 @@
     "axisPlusY": "+Y",
     "axisPlusZ": "+Z"
   },
-  "a11y": {
-    "screenSummary": {
-      "playArea": "El área de juego muestra un panel de estado inicial junto a la fuente de partículas, conectada a través de analizadores de Stern–Gerlach e imanes a contadores, con bloqueadores de salida opcionales. Si está activado en Preferencias, un selector de sistema cuántico aparece en la fuente. Los puntos magenta animados representan átomos en vuelo. En el modo Personalizado puede añadir dispositivos, arrastrarlos y conectar puertos.",
-      "controlArea": "El área de control tiene un selector de experimentos con notación y guía, casillas de observación y valores esperados, botones Hacer N y Restablecer conteos. Restablecer todo devuelve la simulación a su estado inicial.",
-      "interactionHint": "Elige un experimento, fija el estado inicial junto a la fuente, opcionalmente bloquea una salida del analizador, luego dispara átomos y compara las estadísticas con los valores esperados."
-    },
-    "currentDetailsPattern": "{{experiment}}, sistema {{system}}. Estado inicial: {{initialState}}. Átomos detectados: {{total}}. Observación {{watchStatus}}. Probabilidad perdida: {{deadEnd}}%.",
-    "currentDetailsBuilderSuffix": " El modo Personalizado está activo.",
-    "watchOn": "activada",
-    "watchOff": "desactivada",
-    "controls": {
-      "experimentComboBox": "Experimento predefinido",
-      "fireButton": "Disparar un átomo",
-      "sourceModeRadioGroup": "Modo de la fuente",
-      "emissionRateSlider": "Intensidad del haz",
-      "expectedValuesCheckbox": "Mostrar líneas de valor esperado en los contadores",
-      "resetCountsButton": "Restablecer todos los contadores a cero",
-      "doNButtonPattern": "Disparar {{count}} átomos a la vez",
-      "watchCheckbox": "Observar qué camino toma cada átomo",
-      "magnetFieldSpinner": "Dial del campo del imán",
-      "magnetFieldSpinnerHelp": "Ajusta el dial de precesión de 0 a 99; un estado de espín 1 da una vuelta completa cada 72 pasos, uno de espín ½ cada 36. Es una posición del dial, no una intensidad de campo física en tesla o gauss.",
-      "anglesButton": "Abrir los controles de ángulo de dirección",
-      "thetaControl": "Ángulo polar theta",
-      "phiControl": "Ángulo azimutal phi",
-      "systemRadioGroup": "Sistema cuántico en la fuente de partículas",
-      "analyzerToolboxItem": "Añadir un analizador al tablero",
-      "magnetToolboxItem": "Añadir un imán al tablero",
-      "counterToolboxItem": "Añadir un contador al tablero",
-      "initialStateComboBox": "Estado inicial",
-      "editUserStateButton": "Editar las amplitudes del estado preparado personalizado",
-      "userStateBasisRadioGroup": "Base usada para introducir las amplitudes personalizadas",
-      "userStateRealPattern": "Parte real de la amplitud {{index}}",
-      "userStateImagPattern": "Parte imaginaria de la amplitud {{index}}",
-      "statePreparationRegion": "Preparación del estado inicial",
-      "blockerRadioGroup": "Bloquear una salida del analizador",
-      "howToUseButton": "Abrir la guía de uso"
-    },
-    "builder": {
-      "analyzerTypeComboBox": "Dirección de medición del analizador",
-      "magnetTypeRadioGroup": "Dirección del campo del imán",
-      "deleteDeviceButton": "Eliminar este dispositivo",
-      "sourceDevice": "Fuente de partículas",
-      "analyzerDevice": "Analizador de Stern–Gerlach",
-      "magnetDevice": "Imán",
-      "counterDevice": "Contador de partículas",
-      "outputPortPattern": "Puerto de salida {{index}}, pulsa Intro o Espacio para cambiar su conexión"
-    },
-    "keyboardHelp": {
-      "fireHeading": "Disparar átomos",
-      "fireAtom": "Disparar un átomo desde la fuente",
-      "buildHeading": "Modo personalizado",
-      "moveDevice": "Mover un dispositivo en el tablero",
-      "deleteDevice": "Eliminar el dispositivo enfocado",
-      "wireHeading": "Conectar dispositivos",
-      "dragWire": "Cambiar la conexión de un puerto de salida entre los destinos posibles",
-      "blockerHeading": "Bloqueadores de salida",
-      "blockerHelp": "Elige Abierto o Bloquear en un analizador para filtrar un componente de espín",
-      "comboHeading": "Cuadros combinados",
-      "sliderHeading": "Ajustar valores"
-    },
-    "responses": {
-      "experimentChangedPattern": "Experimento ajustado a {{experiment}}.",
-      "doNPattern": "Se dispararon {{count}} átomos. {{total}} átomos detectados.",
-      "countsReset": "Todos los contadores se restablecieron a cero.",
-      "watchOn": "Observación activada: medir el camino colapsa la superposición.",
-      "watchOff": "Observación desactivada: se permite la recombinación coherente."
-    }
-  },
   "dialogs": {
     "anglesTitle": "Ángulos de dirección",
     "userStateTitle": "Preparar un estado personalizado",
@@ -202,6 +134,76 @@
   "systems": {
     "spinHalf": "Espín ½",
     "spinOne": "Espín 1"
+  },
+  "a11y": {
+    "sim": {
+      "screenSummary": {
+        "playArea": "El área de juego muestra un panel de estado inicial junto a la fuente de partículas, conectada a través de analizadores de Stern–Gerlach e imanes a contadores, con bloqueadores de salida opcionales. Si está activado en Preferencias, un selector de sistema cuántico aparece en la fuente. Los puntos magenta animados representan átomos en vuelo. En el modo Personalizado puede añadir dispositivos, arrastrarlos y conectar puertos.",
+        "controlArea": "El área de control tiene un selector de experimentos con notación y guía, casillas de observación y valores esperados, botones Hacer N y Restablecer conteos. Restablecer todo devuelve la simulación a su estado inicial.",
+        "interactionHint": "Elige un experimento, fija el estado inicial junto a la fuente, opcionalmente bloquea una salida del analizador, luego dispara átomos y compara las estadísticas con los valores esperados."
+      },
+      "currentDetailsPattern": "{{experiment}}, sistema {{system}}. Estado inicial: {{initialState}}. Átomos detectados: {{total}}. Observación {{watchStatus}}. Probabilidad perdida: {{deadEnd}}%.",
+      "currentDetailsBuilderSuffix": " El modo Personalizado está activo.",
+      "watchOn": "activada",
+      "watchOff": "desactivada",
+      "controls": {
+        "experimentComboBox": "Experimento predefinido",
+        "fireButton": "Disparar un átomo",
+        "sourceModeRadioGroup": "Modo de la fuente",
+        "emissionRateSlider": "Intensidad del haz",
+        "expectedValuesCheckbox": "Mostrar líneas de valor esperado en los contadores",
+        "resetCountsButton": "Restablecer todos los contadores a cero",
+        "doNButtonPattern": "Disparar {{count}} átomos a la vez",
+        "watchCheckbox": "Observar qué camino toma cada átomo",
+        "magnetFieldSpinner": "Dial del campo del imán",
+        "magnetFieldSpinnerHelp": "Ajusta el dial de precesión de 0 a 99; un estado de espín 1 da una vuelta completa cada 72 pasos, uno de espín ½ cada 36. Es una posición del dial, no una intensidad de campo física en tesla o gauss.",
+        "anglesButton": "Abrir los controles de ángulo de dirección",
+        "thetaControl": "Ángulo polar theta",
+        "phiControl": "Ángulo azimutal phi",
+        "systemRadioGroup": "Sistema cuántico en la fuente de partículas",
+        "analyzerToolboxItem": "Añadir un analizador al tablero",
+        "magnetToolboxItem": "Añadir un imán al tablero",
+        "counterToolboxItem": "Añadir un contador al tablero",
+        "initialStateComboBox": "Estado inicial",
+        "editUserStateButton": "Editar las amplitudes del estado preparado personalizado",
+        "userStateBasisRadioGroup": "Base usada para introducir las amplitudes personalizadas",
+        "userStateRealPattern": "Parte real de la amplitud {{index}}",
+        "userStateImagPattern": "Parte imaginaria de la amplitud {{index}}",
+        "statePreparationRegion": "Preparación del estado inicial",
+        "blockerRadioGroup": "Bloquear una salida del analizador",
+        "howToUseButton": "Abrir la guía de uso"
+      },
+      "builder": {
+        "analyzerTypeComboBox": "Dirección de medición del analizador",
+        "magnetTypeRadioGroup": "Dirección del campo del imán",
+        "deleteDeviceButton": "Eliminar este dispositivo",
+        "sourceDevice": "Fuente de partículas",
+        "analyzerDevice": "Analizador de Stern–Gerlach",
+        "magnetDevice": "Imán",
+        "counterDevice": "Contador de partículas",
+        "outputPortPattern": "Puerto de salida {{index}}, pulsa Intro o Espacio para cambiar su conexión"
+      },
+      "keyboardHelp": {
+        "fireHeading": "Disparar átomos",
+        "fireAtom": "Disparar un átomo desde la fuente",
+        "buildHeading": "Modo personalizado",
+        "moveDevice": "Mover un dispositivo en el tablero",
+        "deleteDevice": "Eliminar el dispositivo enfocado",
+        "wireHeading": "Conectar dispositivos",
+        "dragWire": "Cambiar la conexión de un puerto de salida entre los destinos posibles",
+        "blockerHeading": "Bloqueadores de salida",
+        "blockerHelp": "Elige Abierto o Bloquear en un analizador para filtrar un componente de espín",
+        "comboHeading": "Cuadros combinados",
+        "sliderHeading": "Ajustar valores"
+      },
+      "responses": {
+        "experimentChangedPattern": "Experimento ajustado a {{experiment}}.",
+        "doNPattern": "Se dispararon {{count}} átomos. {{total}} átomos detectados.",
+        "countsReset": "Todos los contadores se restablecieron a cero.",
+        "watchOn": "Observación activada: medir el camino colapsa la superposición.",
+        "watchOff": "Observación desactivada: se permite la recombinación coherente."
+      }
+    }
   },
   "preferences": {
     "title": "Simulación",

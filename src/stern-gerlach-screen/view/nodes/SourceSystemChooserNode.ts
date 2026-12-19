@@ -19,8 +19,8 @@ import SternGerlachColors from "../../../SternGerlachColors.js";
 export class SourceSystemChooserNode extends SternGerlachPanel {
   public constructor(systemProperty: Property<SpinSystem>, spinOneEnabledProperty: TReadOnlyProperty<boolean>) {
     const strings = StringManager.getInstance();
-    const systems = strings.getSystems();
-    const a11y = strings.getA11yStrings();
+    const systems = strings.getSystemStrings();
+    const a11y = strings.getSimA11yStrings();
 
     const radioFont = FONTS.RADIO_LABEL;
     const labelFill = SternGerlachColors.textColorProperty;

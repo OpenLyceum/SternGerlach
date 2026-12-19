@@ -20,7 +20,7 @@ import {
 import { StringManager } from "../../i18n/StringManager.js";
 
 function fireAtomsSection(): KeyboardHelpSection {
-  const a11y = StringManager.getInstance().getA11yStrings().keyboardHelp;
+  const a11y = StringManager.getInstance().getSimA11yStrings().keyboardHelp;
   const enterOrSpace = KeyboardHelpIconFactory.iconOrIcon(TextKeyNode.enter(), TextKeyNode.space());
   return new KeyboardHelpSection(a11y.fireHeadingStringProperty, [
     KeyboardHelpSectionRow.labelWithIcon(a11y.fireAtomStringProperty, enterOrSpace),
@@ -28,7 +28,7 @@ function fireAtomsSection(): KeyboardHelpSection {
 }
 
 function builderSection(): KeyboardHelpSection {
-  const a11y = StringManager.getInstance().getA11yStrings().keyboardHelp;
+  const a11y = StringManager.getInstance().getSimA11yStrings().keyboardHelp;
   const deleteOrBackspace = KeyboardHelpIconFactory.iconOrIcon(TextKeyNode.delete(), TextKeyNode.backspace());
   return new KeyboardHelpSection(a11y.buildHeadingStringProperty, [
     KeyboardHelpSectionRow.labelWithIcon(
@@ -40,7 +40,7 @@ function builderSection(): KeyboardHelpSection {
 }
 
 function wireSection(): KeyboardHelpSection {
-  const a11y = StringManager.getInstance().getA11yStrings().keyboardHelp;
+  const a11y = StringManager.getInstance().getSimA11yStrings().keyboardHelp;
   const enterOrSpace = KeyboardHelpIconFactory.iconOrIcon(TextKeyNode.enter(), TextKeyNode.space());
   return new KeyboardHelpSection(a11y.wireHeadingStringProperty, [
     KeyboardHelpSectionRow.labelWithIcon(a11y.dragWireStringProperty, enterOrSpace),
@@ -48,7 +48,7 @@ function wireSection(): KeyboardHelpSection {
 }
 
 function blockerSection(): KeyboardHelpSection {
-  const a11y = StringManager.getInstance().getA11yStrings().keyboardHelp;
+  const a11y = StringManager.getInstance().getSimA11yStrings().keyboardHelp;
   return new KeyboardHelpSection(a11y.blockerHeadingStringProperty, [
     KeyboardHelpSectionRow.labelWithIcon(
       a11y.blockerHelpStringProperty,
@@ -59,7 +59,7 @@ function blockerSection(): KeyboardHelpSection {
 
 export class SternGerlachKeyboardHelpContent extends TwoColumnKeyboardHelpContent {
   public constructor() {
-    const a11y = StringManager.getInstance().getA11yStrings().keyboardHelp;
+    const a11y = StringManager.getInstance().getSimA11yStrings().keyboardHelp;
     const left = [
       new BasicActionsKeyboardHelpSection({ withCheckboxContent: true }),
       new ComboBoxKeyboardHelpSection({ headingString: a11y.comboHeadingStringProperty }),

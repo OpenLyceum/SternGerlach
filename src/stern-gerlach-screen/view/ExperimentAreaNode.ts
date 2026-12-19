@@ -415,7 +415,7 @@ export class ExperimentAreaNode extends Node {
     // Type selector for analyzers and magnets (the valid types depend on the system).
     // Magnets are labeled by field direction (B_z), analyzers by measurement (SG_z).
     if (device instanceof Analyzer || device instanceof Magnet) {
-      const a11y = StringManager.getInstance().getA11yStrings().builder;
+      const a11y = StringManager.getInstance().getSimA11yStrings().builder;
       const markup = device instanceof Magnet ? magnetLabelMarkup : analyzerLabelMarkup;
       const typeAccessibleName =
         device instanceof Magnet ? a11y.magnetTypeRadioGroupStringProperty : a11y.analyzerTypeComboBoxStringProperty;
@@ -432,8 +432,8 @@ export class ExperimentAreaNode extends Node {
 
   /** Compact radio group that blocks one analyzer exit (or none). */
   private createBlockerSelector(analyzer: Analyzer, visual: Node): Node {
-    const a11y = StringManager.getInstance().getA11yStrings();
-    const controls = StringManager.getInstance().getControls();
+    const a11y = StringManager.getInstance().getSimA11yStrings();
+    const controls = StringManager.getInstance().getControlStrings();
     const system = this.model.systemProperty.value;
 
     const items: { value: number; createNode: () => Node }[] = [
@@ -530,8 +530,8 @@ export class ExperimentAreaNode extends Node {
    */
   private createDirectionButton(device: Analyzer | Magnet, anchor: Node): Node {
     const strings = StringManager.getInstance();
-    const controls = strings.getControls();
-    const a11y = strings.getA11yStrings();
+    const controls = strings.getControlStrings();
+    const a11y = strings.getSimA11yStrings();
 
     const dialog = new AnglesDialog(device.thetaProperty, device.phiProperty);
     const isDirectionTypeProperty = new DerivedProperty([device.typeProperty], (type) => type === AnalyzerType.N);
@@ -562,7 +562,7 @@ export class ExperimentAreaNode extends Node {
   /** A small × button that deletes the device (builder mode). */
   private createDeleteButton(device: ExperimentDevice, visual: Node): Node {
     const strings = StringManager.getInstance();
-    const label = new Text(strings.getControls().deleteMarkStringProperty, {
+    const label = new Text(strings.getControlStrings().deleteMarkStringProperty, {
       font: FONTS.SUBHEADING,
       fill: SternGerlachColors.analyzerLabelFillProperty,
     });
@@ -572,7 +572,7 @@ export class ExperimentAreaNode extends Node {
       cursor: "pointer",
       children: [label],
       tagName: "button",
-      accessibleName: strings.getA11yStrings().builder.deleteDeviceButtonStringProperty,
+      accessibleName: strings.getSimA11yStrings().builder.deleteDeviceButtonStringProperty,
     });
     label.center = new Vector2(9, 9);
     button.right = visual.right + 6;
@@ -594,7 +594,7 @@ export class ExperimentAreaNode extends Node {
    * users, Enter/Space cycles the port's connection through every legal target, then unwired.
    */
   private createOutputPort(device: ExperimentDevice, outputIndex: number): PortNode {
-    const a11y = StringManager.getInstance().getA11yStrings();
+    const a11y = StringManager.getInstance().getSimA11yStrings();
     const offset = device.getOutputPortOffset(outputIndex, this.model.systemProperty.value);
     const port = new PortNode(offset.x * MODEL_VIEW_SCALE, -offset.y * MODEL_VIEW_SCALE, true);
     port.tagName = "div";
@@ -751,7 +751,7 @@ export class ExperimentAreaNode extends Node {
 
   /** Accessible name for a builder-mode device container (live StringProperty for locale switches). */
   private deviceAccessibleName(device: ExperimentDevice): TReadOnlyProperty<string> {
-    const a11y = StringManager.getInstance().getA11yStrings().builder;
+    const a11y = StringManager.getInstance().getSimA11yStrings().builder;
     if (device instanceof ParticleSource) {
       return a11y.sourceDeviceStringProperty;
     }
