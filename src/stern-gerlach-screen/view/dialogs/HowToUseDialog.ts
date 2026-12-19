@@ -19,7 +19,7 @@ const CONTENT_WIDTH = 380;
 export class HowToUseDialog extends SternGerlachDialog {
   public constructor() {
     const strings = StringManager.getInstance();
-    const dialogs = strings.getDialogs();
+    const dialogs = strings.getDialogStrings();
 
     const stepFont = FONTS.LABEL;
     const stepFill = SternGerlachColors.textColorProperty;

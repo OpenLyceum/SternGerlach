@@ -113,74 +113,6 @@
     "axisPlusY": "+Y",
     "axisPlusZ": "+Z"
   },
-  "a11y": {
-    "screenSummary": {
-      "playArea": "L'aire de jeu montre un panneau d'état initial près de la source de particules, reliée, à travers des analyseurs de Stern–Gerlach et des aimants, à des compteurs, avec des bloqueurs de sortie optionnels. Lorsque c'est activé dans les Préférences, un sélecteur de système quantique apparaît sur la source. Les points magenta animés représentent les atomes en vol. En mode Personnalisé, vous pouvez ajouter des appareils, les déplacer et relier les ports.",
-      "controlArea": "La zone de contrôle comporte un sélecteur d'expériences avec notation et conseils, des cases Observer et Valeurs attendues, des boutons Faire N et Réinitialiser les compteurs. Tout réinitialiser ramène la simulation à son état initial.",
-      "interactionHint": "Choisissez une expérience, réglez l'état initial près de la source, bloquez éventuellement une sortie d'analyseur, puis tirez des atomes et comparez les statistiques aux valeurs attendues."
-    },
-    "currentDetailsPattern": "{{experiment}}, système {{system}}. État initial : {{initialState}}. Atomes détectés : {{total}}. Observation {{watchStatus}}. Probabilité perdue : {{deadEnd}}%.",
-    "currentDetailsBuilderSuffix": " Le mode Personnalisé est actif.",
-    "watchOn": "activée",
-    "watchOff": "désactivée",
-    "controls": {
-      "experimentComboBox": "Expérience prédéfinie",
-      "fireButton": "Tirer un atome",
-      "sourceModeRadioGroup": "Mode de la source",
-      "emissionRateSlider": "Intensité du faisceau",
-      "expectedValuesCheckbox": "Afficher les lignes de valeur attendue sur les compteurs",
-      "resetCountsButton": "Remettre tous les compteurs à zéro",
-      "doNButtonPattern": "Tirer {{count}} atomes à la fois",
-      "watchCheckbox": "Observer le chemin pris par chaque atome",
-      "magnetFieldSpinner": "Cadran du champ de l'aimant",
-      "magnetFieldSpinnerHelp": "Règle le cadran de précession de 0 à 99 ; un état de spin 1 fait un tour complet tous les 72 pas, un état de spin ½ tous les 36. Il s'agit d'une position de cadran, et non d'une intensité de champ physique en tesla ou en gauss.",
-      "anglesButton": "Ouvrir les commandes d'angle de direction",
-      "thetaControl": "Angle polaire thêta",
-      "phiControl": "Angle azimutal phi",
-      "systemRadioGroup": "Système quantique sur la source de particules",
-      "analyzerToolboxItem": "Ajouter un analyseur au tableau",
-      "magnetToolboxItem": "Ajouter un aimant au tableau",
-      "counterToolboxItem": "Ajouter un compteur au tableau",
-      "initialStateComboBox": "État initial",
-      "editUserStateButton": "Modifier les amplitudes de l'état préparé personnalisé",
-      "userStateBasisRadioGroup": "Base utilisée pour saisir les amplitudes personnalisées",
-      "userStateRealPattern": "Partie réelle de l'amplitude {{index}}",
-      "userStateImagPattern": "Partie imaginaire de l'amplitude {{index}}",
-      "statePreparationRegion": "Préparation de l'état initial",
-      "blockerRadioGroup": "Bloquer une sortie d'analyseur",
-      "howToUseButton": "Ouvrir le guide d'utilisation"
-    },
-    "builder": {
-      "analyzerTypeComboBox": "Direction de mesure de l'analyseur",
-      "magnetTypeRadioGroup": "Direction du champ de l'aimant",
-      "deleteDeviceButton": "Supprimer cet appareil",
-      "sourceDevice": "Source de particules",
-      "analyzerDevice": "Analyseur de Stern–Gerlach",
-      "magnetDevice": "Aimant",
-      "counterDevice": "Compteur de particules",
-      "outputPortPattern": "Port de sortie {{index}}, appuyez sur Entrée ou Espace pour changer sa connexion"
-    },
-    "keyboardHelp": {
-      "fireHeading": "Tirer des atomes",
-      "fireAtom": "Tirer un atome depuis la source",
-      "buildHeading": "Mode personnalisé",
-      "moveDevice": "Déplacer un appareil sur le tableau",
-      "deleteDevice": "Supprimer l'appareil sélectionné",
-      "wireHeading": "Relier les appareils",
-      "dragWire": "Faire défiler la connexion d'un port de sortie parmi les cibles possibles",
-      "blockerHeading": "Bloqueurs de sortie",
-      "blockerHelp": "Choisir Ouvert ou Bloquer sur un analyseur pour filtrer une composante de spin",
-      "comboHeading": "Listes déroulantes",
-      "sliderHeading": "Ajuster les valeurs"
-    },
-    "responses": {
-      "experimentChangedPattern": "Expérience réglée sur {{experiment}}.",
-      "doNPattern": "{{count}} atomes tirés. {{total}} atomes détectés.",
-      "countsReset": "Tous les compteurs ont été remis à zéro.",
-      "watchOn": "Observation activée : la mesure du chemin fait disparaître la superposition.",
-      "watchOff": "Observation désactivée : la recombinaison cohérente est permise."
-    }
-  },
   "dialogs": {
     "anglesTitle": "Angles de direction",
     "userStateTitle": "Préparer un état personnalisé",
@@ -202,6 +134,76 @@
   "systems": {
     "spinHalf": "Spin ½",
     "spinOne": "Spin 1"
+  },
+  "a11y": {
+    "sim": {
+      "screenSummary": {
+        "playArea": "L'aire de jeu montre un panneau d'état initial près de la source de particules, reliée, à travers des analyseurs de Stern–Gerlach et des aimants, à des compteurs, avec des bloqueurs de sortie optionnels. Lorsque c'est activé dans les Préférences, un sélecteur de système quantique apparaît sur la source. Les points magenta animés représentent les atomes en vol. En mode Personnalisé, vous pouvez ajouter des appareils, les déplacer et relier les ports.",
+        "controlArea": "La zone de contrôle comporte un sélecteur d'expériences avec notation et conseils, des cases Observer et Valeurs attendues, des boutons Faire N et Réinitialiser les compteurs. Tout réinitialiser ramène la simulation à son état initial.",
+        "interactionHint": "Choisissez une expérience, réglez l'état initial près de la source, bloquez éventuellement une sortie d'analyseur, puis tirez des atomes et comparez les statistiques aux valeurs attendues."
+      },
+      "currentDetailsPattern": "{{experiment}}, système {{system}}. État initial : {{initialState}}. Atomes détectés : {{total}}. Observation {{watchStatus}}. Probabilité perdue : {{deadEnd}}%.",
+      "currentDetailsBuilderSuffix": " Le mode Personnalisé est actif.",
+      "watchOn": "activée",
+      "watchOff": "désactivée",
+      "controls": {
+        "experimentComboBox": "Expérience prédéfinie",
+        "fireButton": "Tirer un atome",
+        "sourceModeRadioGroup": "Mode de la source",
+        "emissionRateSlider": "Intensité du faisceau",
+        "expectedValuesCheckbox": "Afficher les lignes de valeur attendue sur les compteurs",
+        "resetCountsButton": "Remettre tous les compteurs à zéro",
+        "doNButtonPattern": "Tirer {{count}} atomes à la fois",
+        "watchCheckbox": "Observer le chemin pris par chaque atome",
+        "magnetFieldSpinner": "Cadran du champ de l'aimant",
+        "magnetFieldSpinnerHelp": "Règle le cadran de précession de 0 à 99 ; un état de spin 1 fait un tour complet tous les 72 pas, un état de spin ½ tous les 36. Il s'agit d'une position de cadran, et non d'une intensité de champ physique en tesla ou en gauss.",
+        "anglesButton": "Ouvrir les commandes d'angle de direction",
+        "thetaControl": "Angle polaire thêta",
+        "phiControl": "Angle azimutal phi",
+        "systemRadioGroup": "Système quantique sur la source de particules",
+        "analyzerToolboxItem": "Ajouter un analyseur au tableau",
+        "magnetToolboxItem": "Ajouter un aimant au tableau",
+        "counterToolboxItem": "Ajouter un compteur au tableau",
+        "initialStateComboBox": "État initial",
+        "editUserStateButton": "Modifier les amplitudes de l'état préparé personnalisé",
+        "userStateBasisRadioGroup": "Base utilisée pour saisir les amplitudes personnalisées",
+        "userStateRealPattern": "Partie réelle de l'amplitude {{index}}",
+        "userStateImagPattern": "Partie imaginaire de l'amplitude {{index}}",
+        "statePreparationRegion": "Préparation de l'état initial",
+        "blockerRadioGroup": "Bloquer une sortie d'analyseur",
+        "howToUseButton": "Ouvrir le guide d'utilisation"
+      },
+      "builder": {
+        "analyzerTypeComboBox": "Direction de mesure de l'analyseur",
+        "magnetTypeRadioGroup": "Direction du champ de l'aimant",
+        "deleteDeviceButton": "Supprimer cet appareil",
+        "sourceDevice": "Source de particules",
+        "analyzerDevice": "Analyseur de Stern–Gerlach",
+        "magnetDevice": "Aimant",
+        "counterDevice": "Compteur de particules",
+        "outputPortPattern": "Port de sortie {{index}}, appuyez sur Entrée ou Espace pour changer sa connexion"
+      },
+      "keyboardHelp": {
+        "fireHeading": "Tirer des atomes",
+        "fireAtom": "Tirer un atome depuis la source",
+        "buildHeading": "Mode personnalisé",
+        "moveDevice": "Déplacer un appareil sur le tableau",
+        "deleteDevice": "Supprimer l'appareil sélectionné",
+        "wireHeading": "Relier les appareils",
+        "dragWire": "Faire défiler la connexion d'un port de sortie parmi les cibles possibles",
+        "blockerHeading": "Bloqueurs de sortie",
+        "blockerHelp": "Choisir Ouvert ou Bloquer sur un analyseur pour filtrer une composante de spin",
+        "comboHeading": "Listes déroulantes",
+        "sliderHeading": "Ajuster les valeurs"
+      },
+      "responses": {
+        "experimentChangedPattern": "Expérience réglée sur {{experiment}}.",
+        "doNPattern": "{{count}} atomes tirés. {{total}} atomes détectés.",
+        "countsReset": "Tous les compteurs ont été remis à zéro.",
+        "watchOn": "Observation activée : la mesure du chemin fait disparaître la superposition.",
+        "watchOff": "Observation désactivée : la recombinaison cohérente est permise."
+      }
+    }
   },
   "preferences": {
     "title": "Simulation",

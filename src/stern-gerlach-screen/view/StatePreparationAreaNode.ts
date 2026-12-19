@@ -55,9 +55,9 @@ export class StatePreparationAreaNode extends SternGerlachPanel {
    */
   public constructor(model: SternGerlachModel, listParent: Node) {
     const strings = StringManager.getInstance();
-    const controls = strings.getControls();
-    const stateStrings = strings.getStatePreparation();
-    const a11y = strings.getA11yStrings();
+    const controls = strings.getControlStrings();
+    const stateStrings = strings.getStatePreparationStrings();
+    const a11y = strings.getSimA11yStrings();
 
     const title = new Text(controls.initialStateStringProperty, {
       font: FONTS.LABEL_BOLD,
@@ -192,7 +192,7 @@ export class StatePreparationAreaNode extends SternGerlachPanel {
 
 function labelForChoice(
   choice: InitialStateSetting,
-  controls: ReturnType<StringManager["getControls"]>,
+  controls: ReturnType<StringManager["getControlStrings"]>,
 ): TReadOnlyProperty<string> {
   if (choice === InitialStateSetting.PLUS_Z) {
     return controls.plusZStringProperty;
@@ -218,7 +218,7 @@ function labelForChoice(
 function formatProbabilities(
   probs: number[],
   system: SpinSystem,
-  stateStrings: ReturnType<StringManager["getStatePreparation"]>,
+  stateStrings: ReturnType<StringManager["getStatePreparationStrings"]>,
 ): string {
   const labels = basisLabels(system);
   return probs

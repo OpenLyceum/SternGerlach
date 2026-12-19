@@ -20,13 +20,13 @@ import type { SternGerlachModel } from "../model/SternGerlachModel.js";
 export class SternGerlachScreenSummaryContent extends ScreenSummaryContent {
   public constructor(model: SternGerlachModel) {
     const strings = StringManager.getInstance();
-    const a11y = strings.getA11yStrings();
-    const controls = strings.getControls();
-    const systems = strings.getSystems();
+    const a11y = strings.getSimA11yStrings();
+    const controls = strings.getControlStrings();
+    const systems = strings.getSystemStrings();
 
     // DynamicProperty tracks both the selected experiment AND the live locale.
     const experimentNameProperty = new DynamicProperty<string, string, ExperimentDefinition>(model.experimentProperty, {
-      derive: (experiment) => strings.getExperimentNameProperty(experiment.nameKey),
+      derive: (experiment) => strings.getExperimentStrings().getName(experiment.nameKey),
     });
 
     const systemNameProperty = new DerivedProperty(

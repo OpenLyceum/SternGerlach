@@ -43,6 +43,15 @@ const stringProperties = LocalizedString.getNestedStringProperties({
   es: stringsEs,
 });
 
+/** Looks up `<key>StringProperty` in a group of string properties, throwing if it is missing. */
+function lookup(group: object, key: string, description: string): ReadOnlyProperty<string> {
+  const property = (group as Readonly<Record<string, ReadOnlyProperty<string> | undefined>>)[`${key}StringProperty`];
+  if (!property) {
+    throw new Error(`no ${description} string for key "${key}"`);
+  }
+  return property;
+}
+
 /**
  * StringManager is a singleton that provides typed access to all localized
  * strings. Use `StringManager.getInstance()` everywhere — never construct it
@@ -99,6 +108,14 @@ export class StringManager {
   }
 
   /**
+   * The Stern–Gerlach screen's `a11y.sim` group (screen summary, current details,
+   * control / builder names, keyboard help and responses).
+   */
+  public getSimA11yStrings() {
+    return stringProperties.a11y.sim;
+  }
+
+  /**
    * Simulation-specific preference labels shown in Preferences → Simulation.
    */
   public getPreferences() {
@@ -106,45 +123,25 @@ export class StringManager {
   }
 
   /**
-   * Localized names of the preset experiments, keyed by ExperimentDefinition.nameKey.
+   * Preset-experiment strings, looked up by the `ExperimentDefinition` keys:
+   * `getName(nameKey)`, `getNotation(notationKey)` (compact apparatus notation,
+   * e.g. "[SGz → SGx]") and `getGuidance(guidanceKey)` (prediction / observation hints).
    */
-  public getExperimentNameProperty(nameKey: string): ReadOnlyProperty<string> {
-    const experiments: Readonly<Record<string, ReadOnlyProperty<string>>> = stringProperties.experiments;
-    const property = experiments[`${nameKey}StringProperty`];
-    if (!property) {
-      throw new Error(`no experiment name string for key "${nameKey}"`);
-    }
-    return property;
-  }
-
-  /**
-   * Compact apparatus notation for a preset, e.g. "[SGz → SGx]".
-   */
-  public getExperimentNotationProperty(nameKey: string): ReadOnlyProperty<string> {
-    const notations: Readonly<Record<string, ReadOnlyProperty<string>>> = stringProperties.experimentNotation;
-    const property = notations[`${nameKey}StringProperty`];
-    if (!property) {
-      throw new Error(`no experiment notation string for key "${nameKey}"`);
-    }
-    return property;
-  }
-
-  /**
-   * Prediction / observation guidance for a preset.
-   */
-  public getExperimentGuidanceProperty(nameKey: string): ReadOnlyProperty<string> {
-    const guidance: Readonly<Record<string, ReadOnlyProperty<string>>> = stringProperties.experimentGuidance;
-    const property = guidance[`${nameKey}StringProperty`];
-    if (!property) {
-      throw new Error(`no experiment guidance string for key "${nameKey}"`);
-    }
-    return property;
+  public getExperimentStrings() {
+    return {
+      getName: (nameKey: string): ReadOnlyProperty<string> =>
+        lookup(stringProperties.experiments, nameKey, "experiment name"),
+      getNotation: (notationKey: string): ReadOnlyProperty<string> =>
+        lookup(stringProperties.experimentNotation, notationKey, "experiment notation"),
+      getGuidance: (guidanceKey: string): ReadOnlyProperty<string> =>
+        lookup(stringProperties.experimentGuidance, guidanceKey, "experiment guidance"),
+    };
   }
 
   /**
    * Labels for the prepared-state readout (Bloch / ket / probabilities).
    */
-  public getStatePreparation() {
+  public getStatePreparationStrings() {
     return stringProperties.statePreparation;
   }
 
@@ -158,28 +155,28 @@ export class StringManager {
   /**
    * Labels for the sim's controls (experiment chooser, fire button, source mode, …).
    */
-  public getControls() {
+  public getControlStrings() {
     return stringProperties.controls;
   }
 
   /**
    * Titles and labels for the sim's dialogs (direction angles, user state, …).
    */
-  public getDialogs() {
+  public getDialogStrings() {
     return stringProperties.dialogs;
   }
 
   /**
    * Localized names of the quantum systems (spin-½, spin-1).
    */
-  public getSystems() {
+  public getSystemStrings() {
     return stringProperties.systems;
   }
 
   /**
    * Labels for the builder-mode device toolbox (analyzer, magnet, counter).
    */
-  public getToolbox() {
+  public getToolboxStrings() {
     return stringProperties.toolbox;
   }
 }

@@ -17,6 +17,7 @@ import {
   type TReadOnlyProperty,
 } from "scenerystack/axon";
 import { Range, toFixed } from "scenerystack/dot";
+import { StringUtils } from "scenerystack/phetcommon";
 import { GridBox, HSeparator, type Node, RichText, Text, VBox } from "scenerystack/scenery";
 import { AquaRadioButtonGroup, NumberSpinner } from "scenerystack/sun";
 import { AnalyzerType } from "../../../common/quantum/AnalyzerType.js";
@@ -71,9 +72,9 @@ export class UserStateDialog extends SternGerlachDialog {
     operatorTable: OperatorTable,
   ) {
     const strings = StringManager.getInstance();
-    const dialogs = strings.getDialogs();
-    const stateStrings = strings.getStatePreparation();
-    const a11y = strings.getA11yStrings();
+    const dialogs = strings.getDialogStrings();
+    const stateStrings = strings.getStatePreparationStrings();
+    const a11y = strings.getSimA11yStrings();
 
     const labelFont = FONTS.LABEL;
     const boldFont = FONTS.LABEL_BOLD;
@@ -199,9 +200,10 @@ export class UserStateDialog extends SternGerlachDialog {
       const labels = basisLabels(system);
       previewProbs.string = probs
         .map((p, i) =>
-          stateStrings.probabilityPatternStringProperty.value
-            .replace("{{label}}", labels[i] as string)
-            .replace("{{percent}}", toFixed(100 * p, 0)),
+          StringUtils.fillIn(stateStrings.probabilityPatternStringProperty, {
+            label: labels[i] as string,
+            percent: toFixed(100 * p, 0),
+          }),
         )
         .join("      ");
     };

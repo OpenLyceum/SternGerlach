@@ -40,8 +40,8 @@ export class ExperimentControlPanel extends SternGerlachPanel {
    */
   public constructor(model: SternGerlachModel, listParent: Node) {
     const strings = StringManager.getInstance();
-    const controls = strings.getControls();
-    const a11y = strings.getA11yStrings();
+    const controls = strings.getControlStrings();
+    const a11y = strings.getSimA11yStrings();
 
     const title = new Text(controls.experimentStringProperty, {
       font: FONTS.HEADING,
@@ -53,12 +53,12 @@ export class ExperimentControlPanel extends SternGerlachPanel {
       ExperimentDefinition.CHOICES.map((choice) => ({
         value: choice,
         createNode: () =>
-          new Text(strings.getExperimentNameProperty(choice.nameKey), {
+          new Text(strings.getExperimentStrings().getName(choice.nameKey), {
             font: FONTS.LABEL,
             fill: LIGHT_SURFACE_TEXT_FILL,
             maxWidth: 170,
           }),
-        accessibleName: strings.getExperimentNameProperty(choice.nameKey),
+        accessibleName: strings.getExperimentStrings().getName(choice.nameKey),
       })),
       listParent,
       {
@@ -71,7 +71,7 @@ export class ExperimentControlPanel extends SternGerlachPanel {
 
     // DynamicProperty tracks both the selected experiment AND the live locale.
     const notationProperty = new DynamicProperty<string, string, ExperimentDefinition>(model.experimentProperty, {
-      derive: (experiment) => strings.getExperimentNotationProperty(experiment.notationKey),
+      derive: (experiment) => strings.getExperimentStrings().getNotation(experiment.notationKey),
     });
     const notationText = new Text(notationProperty, {
       font: FONTS.SUBHEADING,
@@ -80,7 +80,7 @@ export class ExperimentControlPanel extends SternGerlachPanel {
     });
 
     const guidanceProperty = new DynamicProperty<string, string, ExperimentDefinition>(model.experimentProperty, {
-      derive: (experiment) => strings.getExperimentGuidanceProperty(experiment.guidanceKey),
+      derive: (experiment) => strings.getExperimentStrings().getGuidance(experiment.guidanceKey),
     });
     const guidanceLabel = new Text(controls.guidanceStringProperty, {
       font: FONTS.RADIO_LABEL,
@@ -194,7 +194,7 @@ export class ExperimentControlPanel extends SternGerlachPanel {
     const experimentUtterance = new Utterance();
     const announceExperiment = (experiment: ExperimentDefinition): void => {
       experimentUtterance.alert = StringUtils.fillIn(a11y.responses.experimentChangedPatternStringProperty.value, {
-        experiment: strings.getExperimentNameProperty(experiment.nameKey).value,
+        experiment: strings.getExperimentStrings().getName(experiment.nameKey).value,
       });
       this.addAccessibleContextResponse(experimentUtterance);
     };

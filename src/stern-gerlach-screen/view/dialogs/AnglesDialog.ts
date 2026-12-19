@@ -97,9 +97,9 @@ export class AnglesDialog extends SternGerlachDialog {
 
   public constructor(thetaProperty: NumberProperty, phiProperty: NumberProperty) {
     const strings = StringManager.getInstance();
-    const controls = strings.getControls();
-    const dialogs = strings.getDialogs();
-    const a11y = strings.getA11yStrings();
+    const controls = strings.getControlStrings();
+    const dialogs = strings.getDialogStrings();
+    const a11y = strings.getSimA11yStrings();
 
     const content = new HBox({
       spacing: SPACING.ANGLE_SECTIONS,

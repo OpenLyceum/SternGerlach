@@ -112,7 +112,7 @@ export class SternGerlachScreenView extends ScreenView {
     toolbox.boundsProperty.lazyLink(layoutRightColumn);
 
     // ── Info button: how-to-use dialog, to the left of Reset All ───────────────
-    const a11y = StringManager.getInstance().getA11yStrings();
+    const a11y = StringManager.getInstance().getSimA11yStrings();
     const howToUseDialog = new HowToUseDialog();
     const infoButton = new InfoButton({
       ...FLAT_BUTTON_APPEARANCE_OPTIONS,

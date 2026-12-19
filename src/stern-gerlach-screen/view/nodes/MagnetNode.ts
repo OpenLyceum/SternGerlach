@@ -39,8 +39,8 @@ export class MagnetNode extends Node {
     super();
 
     const strings = StringManager.getInstance();
-    const controls = strings.getControls();
-    const a11y = strings.getA11yStrings();
+    const controls = strings.getControlStrings();
+    const a11y = strings.getSimA11yStrings();
 
     const halfWidth = magnet.halfWidth * MODEL_VIEW_SCALE;
     const halfHeight = magnet.halfHeight * MODEL_VIEW_SCALE;

@@ -39,8 +39,8 @@ export class SourceNode extends Node {
     super();
 
     const strings = StringManager.getInstance();
-    const controls = strings.getControls();
-    const a11y = strings.getA11yStrings();
+    const controls = strings.getControlStrings();
+    const a11y = strings.getSimA11yStrings();
 
     const halfWidth = source.halfWidth * MODEL_VIEW_SCALE;
     const halfHeight = source.halfHeight * MODEL_VIEW_SCALE;
