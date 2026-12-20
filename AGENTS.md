@@ -86,4 +86,4 @@ View nodes that build a `Dialog` need a `phet.joist.sim` global; call `installSi
 
 ## Compliance carve-outs
 
-None.
+- `test:soak:long`: the extended 60-round browser memory soak (`SOAK_ROUNDS=60`); hand-run in a POSIX shell.
