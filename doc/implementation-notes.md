@@ -1,118 +1,109 @@
-# Implementation Notes - Stern Gerlach
+# Stern Gerlach — Implementation Notes
 
-Developer-facing notes on the architecture. The physics itself is documented for educators in
-[model.md](./model.md).
+Notes for maintainers. The physics is documented for educators in [model.md](./model.md).
 
-## Architecture Overview
+## Architecture
 
-Stern Gerlach is a single-screen SceneryStack simulation, a TypeScript port of David McIntyre's
-SPINS Java program (`../Baseline/SG/spins/source/`). The code separates into three layers:
+A single-screen port of David McIntyre's SPINS Java program (`../Baseline/SG/spins/source/`).
+Three layers:
 
 ```
-src/common/quantum/            pure math — no axon/scenery dependencies, fully unit-tested
+src/common/quantum/            pure math: no axon/scenery imports, unit-tested in tests/quantum/
   ├─ Complex / ComplexVector / ComplexMatrix   immutable complex arithmetic (ports of the Java classes)
-  ├─ OperatorTable             operators, eigenvectors, unknown states; Sn(θ, φ) lookups are PURE
-  ├─ SpinSystem                spin-½ / spin-1 enumeration (state count, operator indices)
-  └─ StateDisplay              ket/Bloch/probability formatting helpers
+  ├─ OperatorTable             operators, eigenvectors, unknown states, Random bases; Sn(θ, φ) lookups are PURE
+  ├─ SpinSystem                spin-½ / spin-1 (state count, operator indices)
+  └─ StateDisplay              ket / Bloch / probability formatting
 
 src/stern-gerlach-screen/model/
-  ├─ SternGerlachModel         top-level coordinator: preset/system/state properties, snapshots
-  ├─ ExperimentGraph           devices + wires with enforced invariants (acyclic, single source,
-  │                            one wire per output, same-source recombination)
-  ├─ ExperimentEngine          the physics: Monte-Carlo transit (NextComp port) and the exact
-  │                            analytic path-sum that drives expected-value lines and Do-N
+  ├─ SternGerlachModel         coordinator: preset, system, initial state, Watch, snapshots, Do N
+  ├─ ExperimentGraph           devices + wires with enforced invariants; batch() coalesces change events
+  ├─ ExperimentEngine          Monte-Carlo transit (port of NextComp) and the exact analytic path sum
+  ├─ ExperimentDefinition      the 17 preset recipes plus the CUSTOM sentinel
   ├─ ParticleSystem            spawns and flies animated particles along WireGeometry béziers
-  ├─ ExperimentDefinition      the preset experiment recipes
-  └─ devices/                  ParticleSource, Analyzer, Magnet, Counter (pure state, no physics)
-       Analyzer/Magnet         each n̂ device: thetaProperty, phiProperty (independent angles)
+  └─ devices/                  ParticleSource, Analyzer, Magnet, Counter: state only, no physics
 
 src/stern-gerlach-screen/view/
-  ├─ SternGerlachScreenView    layout coordinator + pdomOrder
-  ├─ ExperimentAreaNode        the board: mvt, layers (wires < devices < particles < overlay),
-  │                            builder-mode editing (drag, wire, delete — pointer and keyboard)
+  ├─ ExperimentAreaNode        the board: layers (wires < devices < particles < overlay) and
+  │                            builder-mode editing (drag, wire, delete; pointer and keyboard)
+  ├─ BeamCanvasNode            continuous-beam particles drawn on one CanvasNode
+  ├─ ParticleLayerNode         single-mode particles as scenery circles
   ├─ ExperimentControlPanel / StatePreparationAreaNode / DeviceToolboxNode
-  ├─ nodes/                    one view node per device type, plus Bloch/direction spheres
-  └─ dialogs/                  AnglesDialog (per-device θ, φ), user state, how-to-use
+  ├─ nodes/                    one node per device type, plus Bloch and direction spheres
+  └─ dialogs/                  AnglesDialog (per-device θ, φ), UserStateDialog, HowToUseDialog
 ```
 
-Data flows Model → View through AXON `Property` objects; the view never computes physics and the
-model never touches scenery.
+Model → view flows through axon Properties; the view never computes physics and the model never
+touches scenery. `SternGerlachPreferencesModel.spinOneEnabledProperty` (seeded from `?spinOne`)
+is built in `src/main.ts` and passed to the model and the preferences node. The model owns a
+`TimeModel` started playing (`initiallyPlaying: true`); particles only advance while it plays.
 
 ## Key design decisions
 
-- **Per-device n̂ angles.** Java SPINS shared one global (θ, φ) across all n̂ devices; here each
-  analyzer/magnet owns `thetaProperty`/`phiProperty`. `OperatorTable`'s direction operators
-  (indices 6–7) are **pure lookups** — callers pass (θ, φ) explicitly; the table holds no mutable
-  direction state. Results are memoized per operator on the last (θ, φ) queried only. Never
-  reintroduce a shared "current angles" setter: the recursive analytic walk
-  (`computeCounterProbabilities`) visits devices with different angles mid-recursion; a regression
-  bug from shared mutable direction state was fixed in commit `0297df1`.
-- **Two propagation paths, one physics.** `ExperimentEngine.transitDevice` (Monte-Carlo, per
-  particle arrival) and `ExperimentEngine.computeCounterProbabilities` (analytic path-sum) must
-  agree; tests check this statistically at 10k–20k seeded shots, including multi-n̂-device chains.
-- **Configuration changes clear statistics.** Any change to preset, system, initial state, watch,
-  analyzer/magnet settings, or graph structure removes in-flight particles, zeroes counters, and
-  recomputes analytic probabilities (`SternGerlachModel.handleConfigurationChange`) — never mix
-  counts from different configurations (SPINS behavior).
-- **Snapshots retain the custom build.** Leaving the Custom preset serializes the graph
-  (`GraphSnapshot`); restoring sanitizes port-dependent data if the system changed in between.
-- **Injected RNG.** Every random draw flows through an injected `Rng`; production uses
-  `dotRandom`, tests use a seeded mulberry32 (`tests/model/testUtilities.ts`).
+- **Per-device n̂ angles.** SPINS shared one global (θ, φ) across all n̂ devices; here each
+  analyzer and magnet owns `thetaProperty`/`phiProperty`. `OperatorTable`'s direction operators
+  (indices 6–7) are pure lookups: callers pass (θ, φ) explicitly and the table holds no mutable
+  direction state; results are memoized per operator on the last (θ, φ) only. Never reintroduce
+  a shared "current angles" setter: the recursive `computeCounterProbabilities` walk visits
+  devices with different angles mid-recursion.
+- **Eigenvector index order is +1, −1, 0** for every operator (matching analyzer ports UP = 0,
+  DOWN = 1, NONE = 2), as in SPINS. `UserStateModel` remaps from the user's eigenvalue order
+  (+1, 0, −1) with `NORMAL_TO_TABLE`.
+- **Two propagation paths, one physics.** `ExperimentEngine.transitDevice` (per particle) and
+  `computeCounterProbabilities` (exact path sum, forward depth-first instead of Java's backward
+  walk) must agree. The path sum is watch-aware, which keeps Do N valid under Watch. Coherent
+  pass-through applies only when Watch is off and every output of an analyzer reaches the same
+  next device (a blocked exit counts as a dead end via `nextOf`).
+- **Graph invariants are enforced, not assumed.** `ExperimentGraph` throws on a second wire from
+  one output, a merge from different upstream devices, a cycle, or a second source. Java hung or
+  mis-computed on such graphs.
+- **Configuration changes clear statistics.** `handleConfigurationChange` clears in-flight
+  particles, zeroes counters and recomputes probabilities on preset, system, initial-state, Watch,
+  user-state (only while Custom… is selected), wiring, and analyzer/magnet setting changes.
+  Device moves only retarget flying particles; source mode and rate do not invalidate counts.
+  During `rebuildGraph` the handler is suppressed so a preset switch clears once.
+- **Custom build survives preset browsing.** Leaving Custom captures a `GraphSnapshot`;
+  returning restores it. A system switch rebuilds presets but only re-themes the custom graph in
+  place. Reset All discards the snapshot.
+- **Injected RNG.** Every random draw goes through an injected `Rng`: `dotRandom` in production,
+  seeded mulberry32 (`tests/model/testUtilities.ts`) in tests.
+- **Continuous beam draws on one canvas.** `BeamCanvasNode` paints up to `MAX_LIVE_PARTICLES`
+  (500) dots per frame rather than one scenery node each; single mode keeps crisper circles.
 
-## Common components
+## Rebuilt view nodes and disposal
 
-- `SternGerlachPanel` — pre-themed panel; all control panels use it so projector-mode switching is automatic.
-- `SternGerlachDialog` — pre-themed dialog wrapper used by all dialogs.
-- `SternGerlachButtonOptions` — flat button/combo-box option bundles (see `AGENTS.md` for usage rules).
-- `TimeModel` — template-owned composable play/pause + elapsed-time model, composed into `SternGerlachModel` via the options API (`new TimeModel({ initiallyPlaying: true })`).
-- `src/common/disposeOwnedChildren.ts` — collects and disposes an exclusively owned child tree before/during disposal while skipping `RichText`'s pooled internal nodes.
-- `src/preferences/SternGerlachPreferencesModel.ts` — holds `spinOneEnabledProperty` (seeded from `?spinOne` in `src/preferences/sternGerlachQueryParameters.ts`), constructed in `src/main.ts` and passed to the screen and `SternGerlachPreferencesNode`.
-- `src/i18n/StringManager.ts` — uses typed `Readonly<Record<string, ReadOnlyProperty<string>>>` lookups for preset experiment names, notation, and guidance.
+Device and wire nodes are rebuilt whenever the graph changes, so each one registers its unlinks
+on `disposeEmitter` and disposes its owned visuals through `src/common/disposeOwnedChildren.ts`,
+which skips `RichText`'s pooled internal nodes. `ExperimentAreaNode` also disposes the
+per-device controls it creates (angles button and `AnglesDialog`, delete button, counter
+`barFillProperty`). Multi-step graph edits must go through `ExperimentGraph.batch()` so each
+board layer rebuilds once per edit; adding a wire never rebuilds the device layer, because an
+in-progress wiring drag owns a port node. Screen-lifetime panels never dispose.
 
-## Disposal conventions
+## Accessibility
 
-Device and wire view nodes are rebuilt whenever the graph changes, so every such node registers
-its unlinks/listener removals on `disposeEmitter` (or a `dispose...` closure) and disposes its owned
-visuals via `disposeOwnedChildren` — see `AnalyzerNode`, `BlochSphereNode`, `CounterNode`,
-`DirectionSphereNode`, `MagnetNode`, `SourceNode`, `WireNode`, and `AnglesDialog` (which disposes
-`content` via `disposeOwnedChildren`, then `content` and `title`). `ExperimentAreaNode` also disposes
-per-device controls and bindings created in `createDeviceNode`/`makeEditable` (including
-`barFillProperty`, angles button `label`/`AnglesDialog`/`isDirectionType`, and delete button
-`label`/`fireListener`). Screen-lifetime nodes (panels, toolbox, chrome) intentionally never dispose.
+- `SternGerlachScreenSummaryContent` exposes live `currentDetailsContent` derived from the model;
+  the ScreenView sets an explicit `pdomOrder`.
+- Builder mode is fully keyboard-operable: arrow keys or WASD move the focused device,
+  Delete/Backspace removes it, Enter/Space on an output port cycles its connection through the
+  valid targets, and Enter/Space on an analyzer's blocker chooses Open or Block. These rows are
+  in `SternGerlachKeyboardHelpContent` beside the standard combo-box, slider and spinner sections.
+- Do N announces the batch result; a11y strings live under `a11y.sim` in each locale file
+  (`StringManager.getSimA11yStrings()`).
 
 ## Testing
 
-`npm test` (vitest, requires Node ≥ 26 — see `.nvmrc`; TypeScript scripts run natively with `node`
-instead of `tsx`):
-
-- `tests/quantum/` — operator/eigenvector invariants, vector/matrix algebra, Sn lookup purity
-- `tests/model/` — engine physics invariants, preset pedagogy, Monte-Carlo vs analytic
-  agreement ("multiple n̂ devices with different angles"), model configuration/reset/snapshot
-- `tests/view/` — `ExperimentAreaNode.test.ts` (rebuild coalescing + disposal leaks),
-  `UserStateDialog.test.ts` (construction with assertions enabled), using `tests/view/simStub.ts`
-- `tests/TimeModel.test.ts` — template `TimeModel` options API
-- `tests/memory-leak.test.ts` — fleet-standard WeakRef/GC regression suite covering `TimeModel`,
-  `AnglesDialog`, `BlochSphereNode`, `DirectionSphereNode`, `AnalyzerNode`, `CounterNode`,
-  `MagnetNode`, `SourceNode`, and `WireNode`
-
-Additional verification harnesses:
-
-- Architecture & dead-code checks: `npm run check:architecture` (dependency-cruiser),
-  `npm run test:architecture` (`tests/architecture.node-test.ts`, `tests/biome-plugins.node-test.ts`),
-  `npm run check:unused` (knip).
-- Leak soaks (run by hand, not in CI): `npm run test:soak` runs `npm run test:soak:headless`
-  (`tests/soak/headless.soak.ts` + `tests/helpers/headlessSoak.ts`) and `npm run test:soak:browser`
-  (`tests/soak/browser.spec.ts`); `npm run test:soak:long` runs the extended 60-round soak
-  (`SOAK_ROUNDS=60`).
-- Playwright fuzzing: `npm run test:fuzz` (`test:fuzz:quick`, `test:fuzz:long` via `tests/fuzz/fuzz.spec.ts`).
-
-## Multi-screen simulations
-
-This sim is single-screen. If it ever grows screens, see [SceneryStackTemplate `doc/multi-screen.md`](https://github.com/OpenLyceum/SceneryStackTemplate/blob/main/doc/multi-screen.md) for the fleet
-pattern (per-screen folders, StringManager getters, shared root model).
-
-## Accessibility reference
-
-This sim is an OpenLyceum accessibility reference: `SternGerlachScreenSummaryContent` with live
-`currentDetailsContent`, explicit `pdomOrder`, and `SternGerlachKeyboardHelpContent`. See
-`AGENTS.md` and [Baton/ACCESSIBILITY.md](https://github.com/OpenLyceum/Baton/blob/main/ACCESSIBILITY.md).
+- `tests/quantum/`: complex algebra, operator and eigenvector invariants, and purity of the
+  Sn(θ, φ) lookups.
+- `tests/model/ExperimentEngine.test.ts`: engine invariants, preset pedagogy, and Monte-Carlo vs
+  analytic agreement at 10 000–20 000 seeded shots, including chains of n̂ devices with different
+  angles. Other `tests/model/` suites cover the graph invariants and `batch()` coalescing, the
+  coordinator (configuration, reset, snapshots), `UserStateModel`, `Magnet`, `Counter` and
+  `WireGeometry`.
+- `tests/view/ExperimentAreaNode.test.ts`: one rebuild per preset switch, wires not rebuilding
+  devices, no listener growth across rebuilds, and an n̂ analyzer's Angles control present in
+  presets. `tests/view/UserStateDialog.test.ts` builds the dialog with assertions enabled
+  (the shared setup leaves them off). View tests that build a `Dialog` call `installSimStub()`
+  from `tests/view/simStub.ts` first.
+- `tests/memory-leak.test.ts` covers `TimeModel`, `AnglesDialog`, `BlochSphereNode`,
+  `DirectionSphereNode`, `AnalyzerNode`, `CounterNode`, `MagnetNode`, `SourceNode` and `WireNode`.
+- `npm run test:soak:long` runs both soaks for 60 rounds (`SOAK_ROUNDS=60`); hand-run only.
