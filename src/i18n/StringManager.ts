@@ -125,7 +125,8 @@ export class StringManager {
   /**
    * Preset-experiment strings, looked up by the `ExperimentDefinition` keys:
    * `getName(nameKey)`, `getNotation(notationKey)` (compact apparatus notation,
-   * e.g. "[SGz → SGx]") and `getGuidance(guidanceKey)` (prediction / observation hints).
+   * e.g. "[SGz → SGx]") and `getGuidance(guidanceKey, isSpinOne)` (prediction / observation
+   * hints; spin 1 has its own text for the presets whose statistics differ from spin-½).
    */
   public getExperimentStrings() {
     return {
@@ -133,8 +134,14 @@ export class StringManager {
         lookup(stringProperties.experiments, nameKey, "experiment name"),
       getNotation: (notationKey: string): ReadOnlyProperty<string> =>
         lookup(stringProperties.experimentNotation, notationKey, "experiment notation"),
-      getGuidance: (guidanceKey: string): ReadOnlyProperty<string> =>
-        lookup(stringProperties.experimentGuidance, guidanceKey, "experiment guidance"),
+      getGuidance: (guidanceKey: string, isSpinOne: boolean): ReadOnlyProperty<string> =>
+        lookup(
+          isSpinOne && `${guidanceKey}StringProperty` in stringProperties.experimentGuidanceSpinOne
+            ? stringProperties.experimentGuidanceSpinOne
+            : stringProperties.experimentGuidance,
+          guidanceKey,
+          "experiment guidance",
+        ),
     };
   }
 
@@ -150,6 +157,13 @@ export class StringManager {
    */
   public getCounterStrings() {
     return stringProperties.counters;
+  }
+
+  /**
+   * Short reasons shown on the board when a wire is refused in Custom mode.
+   */
+  public getWiringStrings() {
+    return stringProperties.wiring;
   }
 
   /**

@@ -141,6 +141,9 @@ export class SternGerlachModel implements TModel {
   // The retained custom build, restored whenever CUSTOM is re-selected. Null until first captured.
   private customSnapshot: GraphSnapshot | null;
 
+  // The initial state replaced by a preset's own default (the Unknown-State Lab), restored on leaving.
+  private replacedInitialState: InitialStateSetting | null;
+
   // Guards against re-entrant configuration handling while a preset rebuild mutates the graph.
   private rebuildingGraph: boolean;
 
@@ -184,6 +187,7 @@ export class SternGerlachModel implements TModel {
     this.rebuildingGraph = false;
     this.deviceListeners = new Map();
     this.customSnapshot = null;
+    this.replacedInitialState = null;
     this.isCustomProperty = new DerivedProperty([this.experimentProperty], (experiment) => experiment.isCustom);
 
     // Detected particles roll into the shared total (counter counts drive the histogram bars).
@@ -204,9 +208,7 @@ export class SternGerlachModel implements TModel {
       if (oldValue === ExperimentDefinition.CUSTOM) {
         this.customSnapshot = this.captureSnapshot();
       }
-      if (value.defaultInitialState !== null) {
-        this.initialStateProperty.value = value.defaultInitialState;
-      }
+      this.applyPresetInitialState(value, oldValue);
       this.rebuildGraph();
     });
 
@@ -261,15 +263,19 @@ export class SternGerlachModel implements TModel {
       running += counter.probabilityProperty.value;
       cumulative.push(running);
     }
+    // Tally first, so readouts and descriptions update once per batch rather than once per atom.
+    const tally = counters.map(() => 0);
     for (let sample = 0; sample < n; sample++) {
       const rand = this.rng();
       const index = cumulative.findIndex((edge) => rand < edge);
-      const counter = index >= 0 ? counters[index] : undefined;
-      if (counter) {
-        counter.increment();
-        this.totalDetectedProperty.value++;
+      if (index >= 0) {
+        tally[index] = (tally[index] ?? 0) + 1;
       }
     }
+    counters.forEach((counter, index) => {
+      counter.increment(tally[index]);
+    });
+    this.totalDetectedProperty.value += tally.reduce((sum, count) => sum + count, 0);
   }
 
   /** Zeroes every counter and the shared total (Reset Counts / configuration change). */
@@ -353,6 +359,22 @@ export class SternGerlachModel implements TModel {
       return null;
     }
     return null;
+  }
+
+  /**
+   * Swaps in a preset's own initial state on entry and puts the previous one back on exit, so a
+   * mystery state never leaks into presets whose guidance assumes a named state. A state the user
+   * picked while the preset was active is their choice and is kept.
+   */
+  private applyPresetInitialState(entered: ExperimentDefinition, left: ExperimentDefinition): void {
+    if (this.replacedInitialState !== null && this.initialStateProperty.value === left.defaultInitialState) {
+      this.initialStateProperty.value = this.replacedInitialState;
+    }
+    this.replacedInitialState = null;
+    if (entered.defaultInitialState !== null) {
+      this.replacedInitialState = this.initialStateProperty.value;
+      this.initialStateProperty.value = entered.defaultInitialState;
+    }
   }
 
   /** Rebuilds the board from the selected preset, or restores the retained custom build. */

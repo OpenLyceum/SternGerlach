@@ -33,7 +33,7 @@ src/stern-gerlach-screen/view/
 ```
 
 Model → view flows through axon Properties; the view never computes physics and the model never
-touches scenery. `SternGerlachPreferencesModel.spinOneEnabledProperty` (seeded from `?spinOne`)
+touches scenery. `SternGerlachPreferencesModel.spinOneEnabledProperty` (seeded from `?spinOne=true`)
 is built in `src/main.ts` and passed to the model and the preferences node. The model owns a
 `TimeModel` started playing (`initiallyPlaying: true`); particles only advance while it plays.
 
@@ -64,6 +64,11 @@ is built in `src/main.ts` and passed to the model and the preferences node. The 
 - **Custom build survives preset browsing.** Leaving Custom captures a `GraphSnapshot`;
   returning restores it. A system switch rebuilds presets but only re-themes the custom graph in
   place. Reset All discards the snapshot.
+- **A preset's own initial state is temporary.** The Unknown-State Lab prepares Unknown #1; leaving
+  it restores the state it replaced, unless the user picked another one there.
+- **The board and the control panel never overlap.** The panel has a fixed width
+  (`CONTROL_PANEL_WIDTH`), counter readouts a maximum one, and the board is placed by its origin,
+  not its bounds, which also cover controls hanging over its edges.
 - **Injected RNG.** Every random draw goes through an injected `Rng`: `dotRandom` in production,
   seeded mulberry32 (`tests/model/testUtilities.ts`) in tests.
 - **Continuous beam draws on one canvas.** `BeamCanvasNode` paints up to `MAX_LIVE_PARTICLES`
@@ -85,8 +90,13 @@ in-progress wiring drag owns a port node. Screen-lifetime panels never dispose.
   the ScreenView sets an explicit `pdomOrder`.
 - Builder mode is fully keyboard-operable: arrow keys or WASD move the focused device,
   Delete/Backspace removes it, Enter/Space on an output port cycles its connection through the
-  valid targets, and Enter/Space on an analyzer's blocker chooses Open or Block. These rows are
+  valid targets, and arrow keys on an analyzer's blocker choose Open or Block. These rows are
   in `SternGerlachKeyboardHelpContent` beside the standard combo-box, slider and spinner sections.
+- A device's keyboard drag listener is attached only while the device container itself has focus.
+  Left on, it would swallow the arrow keys of the radio buttons, spinner and slider inside.
+- `DeviceDescriber` supplies the words: numbered device names, each output port's current
+  connection, and each counter's source, count and percentage (also listed in the screen summary).
+  Wiring and deletion are announced, and focus moves to a neighbouring device after a deletion.
 - Do N announces the batch result; a11y strings live under `a11y.sim` in each locale file
   (`StringManager.getSimA11yStrings()`).
 
@@ -101,7 +111,10 @@ in-progress wiring drag owns a port node. Screen-lifetime panels never dispose.
   `WireGeometry`.
 - `tests/view/ExperimentAreaNode.test.ts`: one rebuild per preset switch, wires not rebuilding
   devices, no listener growth across rebuilds, and an n̂ analyzer's Angles control present in
-  presets. `tests/view/UserStateDialog.test.ts` builds the dialog with assertions enabled
+  presets. `keyboardEditing.test.ts` sends real key events through a `Display` in Custom mode;
+  `presetLayout.test.ts` checks counter readouts and toolbox placement for overlaps;
+  `tests/model/guidance.test.ts` checks the "Try this" predictions against the path sum.
+  `tests/view/UserStateDialog.test.ts` builds the dialog with assertions enabled
   (the shared setup leaves them off). View tests that build a `Dialog` call `installSimStub()`
   from `tests/view/simStub.ts` first.
 - `tests/memory-leak.test.ts` covers `TimeModel`, `AnglesDialog`, `BlochSphereNode`,

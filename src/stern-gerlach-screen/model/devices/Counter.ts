@@ -53,9 +53,9 @@ export class Counter extends ExperimentDevice {
     throw new Error("a Counter has no output ports");
   }
 
-  /** Records one detected particle. */
-  public increment(): void {
-    this.countProperty.value++;
+  /** Records detected particles (one by default). */
+  public increment(particles = 1): void {
+    this.countProperty.value += particles;
   }
 
   /** Zeroes the detected count (Reset Counts / configuration change). */

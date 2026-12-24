@@ -32,6 +32,15 @@ export const PANEL_CORNER_RADIUS = 6;
 export const EXPERIMENT_AREA_WIDTH = 745;
 export const EXPERIMENT_AREA_HEIGHT = 540;
 
+/** Width of the control panel: the column to the right of the board, which it must not overlap. */
+export const CONTROL_PANEL_WIDTH = 234;
+
+/** Gap between a counter's box and its count / percent / sample readout. */
+export const COUNTER_READOUT_GAP = 7;
+
+/** Widest a counter readout may get; longer text shrinks, so it always stays on the board. */
+export const COUNTER_READOUT_MAX_WIDTH = 48;
+
 /** Model-to-view scale: pixels per model unit. */
 export const MODEL_VIEW_SCALE = 175;
 
@@ -94,6 +103,9 @@ SternGerlachNamespace.register("SternGerlachConstants", {
   PANEL_CORNER_RADIUS,
   EXPERIMENT_AREA_WIDTH,
   EXPERIMENT_AREA_HEIGHT,
+  CONTROL_PANEL_WIDTH,
+  COUNTER_READOUT_GAP,
+  COUNTER_READOUT_MAX_WIDTH,
   MODEL_VIEW_SCALE,
   MODEL_ORIGIN_IN_AREA_X,
   MODEL_ORIGIN_IN_AREA_Y,

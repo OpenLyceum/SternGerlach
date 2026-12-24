@@ -22,6 +22,22 @@ describe("ExperimentGraph invariants", () => {
     expect(graph.canAddWire(new Wire(source, 0, b))).toBe(false);
   });
 
+  it("says why a re-route is illegal, so the board can explain a refused drop", () => {
+    const graph = new ExperimentGraph();
+    const source = addSource(graph);
+    const first = addAnalyzer(graph, AnalyzerType.Z);
+    const second = addAnalyzer(graph, AnalyzerType.X);
+    const counter = addCounter(graph);
+    wire(graph, source, 0, first);
+    wire(graph, first, 0, second);
+    expect(graph.getRewireProblem(new Wire(second, 0, counter))).toBeNull();
+    expect(graph.getRewireProblem(new Wire(second, 0, first))?.kind).toBe("differentSource");
+    graph.removeWire(graph.getWiresInto(first)[0] as Wire);
+    expect(graph.getRewireProblem(new Wire(second, 0, first))?.kind).toBe("cycle");
+    expect(graph.getOrdinal(second)).toBe(2);
+    expect(graph.getOrdinal(counter)).toBe(1);
+  });
+
   it("validates a re-route as if the port's current wire were gone, without mutating the graph", () => {
     const graph = new ExperimentGraph();
     const source = addSource(graph);

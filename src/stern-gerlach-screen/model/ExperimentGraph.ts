@@ -25,6 +25,12 @@ import type { ExperimentDevice } from "./devices/ExperimentDevice.js";
 import { ParticleSource } from "./devices/ParticleSource.js";
 import type { Wire } from "./Wire.js";
 
+/** Why a wire is illegal: `kind` lets the view explain a refusal, `message` is for thrown errors. */
+export type WireProblem = {
+  readonly kind: "invalidEndpoint" | "outputOccupied" | "differentSource" | "cycle";
+  readonly message: string;
+};
+
 export class ExperimentGraph {
   /** All devices on the board, including the source. */
   public readonly devices: ObservableArray<ExperimentDevice>;
@@ -143,7 +149,7 @@ export class ExperimentGraph {
   public addWire(wire: Wire): void {
     const problem = this.wireProblem(wire, null);
     if (problem !== null) {
-      throw new Error(problem);
+      throw new Error(problem.message);
     }
     this.wires.push(wire);
   }
@@ -158,7 +164,12 @@ export class ExperimentGraph {
    * Lets a re-route be validated without mutating the graph (and so without a change signal).
    */
   public canRewire(wire: Wire): boolean {
-    return this.wireProblem(wire, this.getWireFrom(wire.source, wire.outputIndex)) === null;
+    return this.getRewireProblem(wire) === null;
+  }
+
+  /** As canRewire, but says which invariant the re-route would violate (null when it is legal). */
+  public getRewireProblem(wire: Wire): WireProblem | null {
+    return this.wireProblem(wire, this.getWireFrom(wire.source, wire.outputIndex));
   }
 
   /** Removes a wire. */
@@ -200,6 +211,11 @@ export class ExperimentGraph {
     return (this.devices.find((device) => device instanceof ParticleSource) as ParticleSource | undefined) ?? null;
   }
 
+  /** 1-based position of a device among the devices of its own kind, in board order ("Analyzer 2"). */
+  public getOrdinal(device: ExperimentDevice): number {
+    return this.devices.filter((other) => other.constructor === device.constructor).indexOf(device) + 1;
+  }
+
   /** All counters, in insertion order (presets insert top-to-bottom). */
   public getCounters(): Counter[] {
     return this.devices.filter((device) => device instanceof Counter) as Counter[];
@@ -209,30 +225,30 @@ export class ExperimentGraph {
    * Null if the wire is legal, otherwise a description of the violated invariant. A non-null
    * `replacing` wire is treated as already removed.
    */
-  private wireProblem(wire: Wire, replacing: Wire | null): string | null {
+  private wireProblem(wire: Wire, replacing: Wire | null): WireProblem | null {
     if (!(this.devices.includes(wire.source) && this.devices.includes(wire.target))) {
-      return "both wire endpoints must be devices in the graph";
+      return { kind: "invalidEndpoint", message: "both wire endpoints must be devices in the graph" };
     }
     if (!wire.target.hasInput) {
-      return `${wire.target.id} has no input port`;
+      return { kind: "invalidEndpoint", message: `${wire.target.id} has no input port` };
     }
     if (wire.source === wire.target) {
-      return "a device cannot be wired to itself";
+      return { kind: "cycle", message: "a device cannot be wired to itself" };
     }
     const occupant = this.getWireFrom(wire.source, wire.outputIndex);
     if (occupant !== null && occupant !== replacing) {
-      return `output ${wire.outputIndex} of ${wire.source.id} is already wired`;
+      return { kind: "outputOccupied", message: `output ${wire.outputIndex} of ${wire.source.id} is already wired` };
     }
 
     // Recombination requires every wire into a device to come from the same source device.
     const wiresIn = this.getWiresInto(wire.target).filter((w) => w !== replacing);
     if (wiresIn.some((w) => w.source !== wire.source)) {
-      return `${wire.target.id} already receives input from a different device`;
+      return { kind: "differentSource", message: `${wire.target.id} already receives input from a different device` };
     }
 
     // Reject cycles: the wire may not make its source reachable from its target.
     if (this.isReachable(wire.target, wire.source, replacing)) {
-      return "the wire would create a cycle";
+      return { kind: "cycle", message: "the wire would create a cycle" };
     }
 
     return null;

@@ -181,9 +181,11 @@ export class ExperimentDefinition {
       graph.addWire(new Wire(source, 0, first));
       graph.addWire(new Wire(first, 0, middle));
       graph.addWire(new Wire(middle, 0, last));
-      addCountersForAnalyzer(graph, system, last, 3.55);
-      addCountersForAnalyzer(graph, system, middle, 3.55, 0.15);
-      addCountersForAnalyzer(graph, system, first, 3.55, -0.55);
+      // Spin-1 stacks seven counters instead of four, so its column starts higher and packs evenly.
+      const [lastY, middleY, firstY] = system.stateCount === 3 ? [1.24, 0.19, -0.65] : [0.95, 0.15, -0.55];
+      addCountersForAnalyzer(graph, system, last, 3.55, lastY);
+      addCountersForAnalyzer(graph, system, middle, 3.55, middleY);
+      addCountersForAnalyzer(graph, system, first, 3.55, firstY);
     });
   }
 

@@ -58,10 +58,21 @@
     "blockedArm": "Préparez |+z⟩. Un bras SGx est bloqué, donc l'interférence disparaît même sans Observer — retirer un chemin n'est pas la même chose qu'enregistrer quel chemin.",
     "magnet": "Préparez |+z⟩, puis réglez le champ de l'aimant pour faire précesser le spin avant SGx. Les comptes devraient osciller avec le champ.",
     "magnetIdentity": "Le champ commence à 72, où U = I pour les deux systèmes : SGx correspond donc au cas sans aimant. Le spin ½ précesse deux fois plus vite que le spin 1 : à 36, il a déjà fait un tour complet (U = −I, un signe invisible), et à 9, tous les atomes de spin ½ sortent par +x.",
-    "recombination": "Préparez |+z⟩. Fusionner certains chemins avant l'analyseur suivant peut restaurer la cohérence — comparez Observer activé et désactivé.",
+    "recombination": "Préparez |+x⟩. Fusionner certains chemins avant l'analyseur suivant peut restaurer la cohérence — comparez Observer activé et désactivé.",
     "unknownLab": "L'état mystère Inconnu #1 est préparé. Utilisez les compteurs (essayez Z, puis X ou Y) pour inférer quel état propre c'est — sans regarder la sphère de Bloch.",
-    "spin1Intro": "Activez Spin 1 dans Préférences (ou ?spinOne). Un analyseur Z se divise alors en trois faisceaux (+1 / 0 / −1). Enchaînez avec Recombinaison.",
+    "spin1Intro": "Activez Spin 1 dans Préférences (ou ?spinOne=true). Un analyseur Z se divise alors en trois faisceaux (+1 / 0 / −1). Enchaînez avec Recombinaison.",
     "custom": "Préparez un état propre nommé près de la source, puis construisez votre appareil : glissez des dispositifs, reliez les ports, et essayez de bloquer une sortie."
+  },
+  "experimentGuidanceSpinOne": {
+    "singleX": "Avec |+z⟩ préparé, une mesure selon X se répartit 25/50/25 (+1 / 0 / −1). Essayez ensuite |+x⟩ : UP devrait alors recevoir tous les atomes.",
+    "singleY": "Avec |+z⟩ préparé, une mesure selon Y se répartit aussi 25/50/25 (+1 / 0 / −1). Essayez de préparer |+x⟩ et comparez avec un analyseur X.",
+    "singleN": "Préparez |+z⟩, ouvrez Angles… sur l'analyseur et variez θ. Pour le spin 1, UP devrait suivre P(+n̂) = cos⁴(θ/2).",
+    "zThenX": "Avec |+z⟩ préparé, le premier SGz envoie tout vers UP. Ce faisceau est encore |+z⟩, donc SGx le répartit 25/50/25 (+1 / 0 / −1).",
+    "zThenY": "Avec |+z⟩ préparé, le premier SGz envoie tout vers UP. Ce faisceau est encore |+z⟩, donc SGy le répartit 25/50/25 (+1 / 0 / −1) — la même histoire que Z puis X sur le troisième axe.",
+    "xThenZ": "Préparez |+x⟩ pour que le premier SGx envoie tout vers UP ; alors SGz répartit ce faisceau 25/50/25 (+1 / 0 / −1). Comparez avec |+z⟩ préparé : l'ordre et la préparation comptent.",
+    "threePolarizers": "Préparez |+z⟩. Contrairement à l'interféromètre, chaque étape s'effondre : le SGx du milieu répartit 25/50/25 (+1 / 0 / −1), et le SGz final sur la branche UP répartit encore 25/50/25.",
+    "blockedArm": "Préparez |+z⟩. Un seul des trois bras SGx est bloqué, donc les deux autres interfèrent encore : sans Observer, 75% des atomes détectés arrivent à UP. Activez Observer : UP et DOWN deviennent égaux, environ 42% chacun.",
+    "spin1Intro": "Un analyseur Z divise le spin 1 en trois faisceaux (+1 / 0 / −1). Préparez |+x⟩ pour les voir se répartir 25/50/25, puis essayez Recombinaison."
   },
   "statePreparation": {
     "title": "État préparé",
@@ -78,6 +89,10 @@
     "analyzer": "Analyseur",
     "magnet": "Aimant",
     "counter": "Compteur"
+  },
+  "wiring": {
+    "cycle": "Cette connexion formerait une boucle.",
+    "differentSource": "Cet appareil reçoit déjà des atomes d'un autre appareil."
   },
   "controls": {
     "experiment": "Expérience",
@@ -125,7 +140,7 @@
     "real": "Réelle",
     "imaginary": "Imaginaire",
     "howToUseTitle": "Comment utiliser cette simulation",
-    "howToUseStep1": "Commencez par une expérience prédéfinie, ou passez le Système en mode Personnalisé et glissez des analyseurs, aimants et compteurs sur le tableau pour construire le vôtre.",
+    "howToUseStep1": "Commencez par une expérience prédéfinie, ou choisissez Personnalisé dans le menu Expérience et glissez des analyseurs, aimants et compteurs sur le tableau pour construire le vôtre.",
     "howToUseStep2": "Réglez l'état initial près de la source : |+z⟩ est la valeur par défaut. Essayez ensuite |−z⟩, |+x⟩ ou |−x⟩ ; Aléatoire et Inconnu servent plus tard pour les mélanges et les mystères.",
     "howToUseStep3": "Tirez un seul atome pour observer sa trajectoire dans l'appareil, ou passez en mode Continu et activez Observer pour en voir plusieurs à la fois.",
     "howToUseStep4": "Activez Valeurs attendues et utilisez les boutons Faire N pour lancer de grandes séries : vérifiez si les statistiques des compteurs convergent vers la prédiction.",
@@ -144,6 +159,13 @@
       },
       "currentDetailsPattern": "{{experiment}}, système {{system}}. État initial : {{initialState}}. Atomes détectés : {{total}}. Observation {{watchStatus}}. Probabilité perdue : {{deadEnd}}%.",
       "currentDetailsBuilderSuffix": " Le mode Personnalisé est actif.",
+      "results": {
+        "resultsPattern": "Résultats des compteurs : {{results}}.",
+        "noCounters": "aucun compteur sur le tableau",
+        "counterPattern": "{{counter}}, alimenté par {{feed}} : compte {{count}}, {{percent}}% des atomes détectés",
+        "counterWithExpectedPattern": "{{result}}, valeur attendue {{percent}}%",
+        "noFeed": "rien"
+      },
       "watchOn": "activée",
       "watchOff": "désactivée",
       "controls": {
@@ -170,18 +192,26 @@
         "userStateRealPattern": "Partie réelle de l'amplitude {{index}}",
         "userStateImagPattern": "Partie imaginaire de l'amplitude {{index}}",
         "statePreparationRegion": "Préparation de l'état initial",
-        "blockerRadioGroup": "Bloquer une sortie d'analyseur",
+        "blockerRadioGroupPattern": "Bloquer une sortie : {{device}}",
         "howToUseButton": "Ouvrir le guide d'utilisation"
       },
       "builder": {
         "analyzerTypeComboBox": "Direction de mesure de l'analyseur",
         "magnetTypeRadioGroup": "Direction du champ de l'aimant",
-        "deleteDeviceButton": "Supprimer cet appareil",
+        "deleteDevicePattern": "Supprimer : {{device}}",
         "sourceDevice": "Source de particules",
-        "analyzerDevice": "Analyseur de Stern–Gerlach",
-        "magnetDevice": "Aimant",
-        "counterDevice": "Compteur de particules",
-        "outputPortPattern": "Port de sortie {{index}}, appuyez sur Entrée ou Espace pour changer sa connexion"
+        "analyzerDevicePattern": "Analyseur de Stern–Gerlach {{number}}",
+        "magnetDevicePattern": "Aimant {{number}}",
+        "counterDevicePattern": "Compteur de particules {{number}}",
+        "outputSingle": "sortie",
+        "outputUp": "sortie plus",
+        "outputDown": "sortie moins",
+        "outputZero": "sortie zéro",
+        "outputOfDevicePattern": "{{output}} ({{device}})",
+        "outputPortPattern": "{{output}} ({{device}}), {{connection}}",
+        "connectedPattern": "reliée à {{target}}",
+        "notConnected": "non reliée",
+        "outputPortHelp": "Appuyez sur Entrée ou Espace pour passer la connexion à l'appareil possible suivant."
       },
       "keyboardHelp": {
         "fireHeading": "Tirer des atomes",
@@ -201,7 +231,10 @@
         "doNPattern": "{{count}} atomes tirés. {{total}} atomes détectés.",
         "countsReset": "Tous les compteurs ont été remis à zéro.",
         "watchOn": "Observation activée : la mesure du chemin fait disparaître la superposition.",
-        "watchOff": "Observation désactivée : la recombinaison cohérente est permise."
+        "watchOff": "Observation désactivée : la recombinaison cohérente est permise.",
+        "portConnectionPattern": "{{output}} ({{device}}) : {{connection}}.",
+        "noWireTarget": "Aucun autre appareil ne peut recevoir cette connexion.",
+        "deviceDeletedPattern": "Supprimé : {{device}}."
       }
     }
   },

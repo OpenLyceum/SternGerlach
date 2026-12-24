@@ -58,10 +58,21 @@
     "blockedArm": "Prepara |+z⟩. Un brazo de SGx está bloqueado, así que la interferencia desaparece incluso con Observar desactivado — quitar un camino no es lo mismo que registrar cuál camino.",
     "magnet": "Prepara |+z⟩ y luego ajusta el campo del imán para hacer precesar el espín antes de SGx. Los conteos deberían oscilar con el campo.",
     "magnetIdentity": "El campo empieza en 72, donde U = I para ambos sistemas, así que SGx coincide con el caso sin imán. El espín ½ precesa el doble de rápido que el espín 1: en 36 ya ha dado una vuelta completa (U = −I, un signo invisible), y con 9 todos los átomos de espín ½ salen por +x.",
-    "recombination": "Prepara |+z⟩. Fusionar caminos seleccionados antes del siguiente analizador puede restaurar la coherencia: compara Observar activado y desactivado.",
+    "recombination": "Prepara |+x⟩. Fusionar caminos seleccionados antes del siguiente analizador puede restaurar la coherencia: compara Observar activado y desactivado.",
     "unknownLab": "Se prepara el estado misterioso Desconocido #1. Usa los contadores (prueba Z, luego X o Y) para inferir qué autoestado es — sin mirar la esfera de Bloch.",
-    "spin1Intro": "Activa Espín 1 en Preferencias (o ?spinOne). Un analizador Z se divide entonces en tres haces (+1 / 0 / −1). Continúa con Recombinación.",
+    "spin1Intro": "Activa Espín 1 en Preferencias (o ?spinOne=true). Un analizador Z se divide entonces en tres haces (+1 / 0 / −1). Continúa con Recombinación.",
     "custom": "Prepara un autoestado nombrado cerca de la fuente y construye tu propio aparato: arrastra dispositivos, conecta puertos y prueba bloquear una salida."
+  },
+  "experimentGuidanceSpinOne": {
+    "singleX": "Con |+z⟩ preparado, una medida en X se reparte 25/50/25 (+1 / 0 / −1). Prueba luego |+x⟩: entonces UP debería recibir todos los átomos.",
+    "singleY": "Con |+z⟩ preparado, una medida en Y también se reparte 25/50/25 (+1 / 0 / −1). Prueba preparar |+x⟩ y compáralo con un analizador X.",
+    "singleN": "Prepara |+z⟩, abre Ángulos… en el analizador y varía θ. Con espín 1, UP debería seguir P(+n̂) = cos⁴(θ/2).",
+    "zThenX": "Con |+z⟩ preparado, el primer SGz envía todo hacia UP. Ese haz sigue siendo |+z⟩, así que SGx lo reparte 25/50/25 (+1 / 0 / −1).",
+    "zThenY": "Con |+z⟩ preparado, el primer SGz envía todo hacia UP. Ese haz sigue siendo |+z⟩, así que SGy lo reparte 25/50/25 (+1 / 0 / −1) — la misma historia que Z luego X en el tercer eje.",
+    "xThenZ": "Prepara |+x⟩ para que el primer SGx envíe todo hacia UP; entonces SGz reparte ese haz 25/50/25 (+1 / 0 / −1). Compáralo con |+z⟩ preparado: el orden y la preparación importan.",
+    "threePolarizers": "Prepara |+z⟩. A diferencia del interferómetro, cada etapa colapsa: el SGx intermedio reparte 25/50/25 (+1 / 0 / −1), y el SGz final en la rama UP vuelve a repartir 25/50/25.",
+    "blockedArm": "Prepara |+z⟩. Solo uno de los tres brazos de SGx está bloqueado, así que los otros dos siguen interfiriendo: con Observar desactivado, el 75% de los átomos detectados llega a UP. Activa Observar y UP y DOWN se igualan, cerca del 42% cada uno.",
+    "spin1Intro": "Un analizador Z divide el espín 1 en tres haces (+1 / 0 / −1). Prepara |+x⟩ para verlos repartirse 25/50/25 y continúa con Recombinación."
   },
   "statePreparation": {
     "title": "Estado preparado",
@@ -78,6 +89,10 @@
     "analyzer": "Analizador",
     "magnet": "Imán",
     "counter": "Contador"
+  },
+  "wiring": {
+    "cycle": "Esa conexión formaría un bucle.",
+    "differentSource": "Ese dispositivo ya recibe átomos de otro dispositivo."
   },
   "controls": {
     "experiment": "Experimento",
@@ -125,7 +140,7 @@
     "real": "Real",
     "imaginary": "Imaginaria",
     "howToUseTitle": "Cómo usar esta simulación",
-    "howToUseStep1": "Empieza con un experimento predefinido, o cambia el Sistema a Personalizado y arrastra analizadores, imanes y contadores al tablero para construir el tuyo.",
+    "howToUseStep1": "Empieza con un experimento predefinido, o elige Personalizado en el menú Experimento y arrastra analizadores, imanes y contadores al tablero para construir el tuyo.",
     "howToUseStep2": "Define el estado inicial junto a la fuente: |+z⟩ es el valor por defecto. Prueba luego |−z⟩, |+x⟩ o |−x⟩; Aleatorio y Desconocido sirven después para mezclas y misterios.",
     "howToUseStep3": "Dispara un solo átomo para ver cómo atraviesa el aparato, o cambia a Continuo y activa Observar para ver muchos a la vez.",
     "howToUseStep4": "Activa Valores esperados y usa los botones Hacer N para lanzar grandes lotes: comprueba si las estadísticas de los contadores convergen hacia la predicción.",
@@ -144,6 +159,13 @@
       },
       "currentDetailsPattern": "{{experiment}}, sistema {{system}}. Estado inicial: {{initialState}}. Átomos detectados: {{total}}. Observación {{watchStatus}}. Probabilidad perdida: {{deadEnd}}%.",
       "currentDetailsBuilderSuffix": " El modo Personalizado está activo.",
+      "results": {
+        "resultsPattern": "Resultados de los contadores: {{results}}.",
+        "noCounters": "no hay contadores en el tablero",
+        "counterPattern": "{{counter}}, alimentado por {{feed}}: conteo {{count}}, {{percent}}% de los átomos detectados",
+        "counterWithExpectedPattern": "{{result}}, valor esperado {{percent}}%",
+        "noFeed": "nada"
+      },
       "watchOn": "activada",
       "watchOff": "desactivada",
       "controls": {
@@ -170,18 +192,26 @@
         "userStateRealPattern": "Parte real de la amplitud {{index}}",
         "userStateImagPattern": "Parte imaginaria de la amplitud {{index}}",
         "statePreparationRegion": "Preparación del estado inicial",
-        "blockerRadioGroup": "Bloquear una salida del analizador",
+        "blockerRadioGroupPattern": "Bloquear una salida de {{device}}",
         "howToUseButton": "Abrir la guía de uso"
       },
       "builder": {
         "analyzerTypeComboBox": "Dirección de medición del analizador",
         "magnetTypeRadioGroup": "Dirección del campo del imán",
-        "deleteDeviceButton": "Eliminar este dispositivo",
+        "deleteDevicePattern": "Eliminar {{device}}",
         "sourceDevice": "Fuente de partículas",
-        "analyzerDevice": "Analizador de Stern–Gerlach",
-        "magnetDevice": "Imán",
-        "counterDevice": "Contador de partículas",
-        "outputPortPattern": "Puerto de salida {{index}}, pulsa Intro o Espacio para cambiar su conexión"
+        "analyzerDevicePattern": "Analizador de Stern–Gerlach {{number}}",
+        "magnetDevicePattern": "Imán {{number}}",
+        "counterDevicePattern": "Contador de partículas {{number}}",
+        "outputSingle": "salida",
+        "outputUp": "salida más",
+        "outputDown": "salida menos",
+        "outputZero": "salida cero",
+        "outputOfDevicePattern": "{{output}} de {{device}}",
+        "outputPortPattern": "{{output}} de {{device}}, {{connection}}",
+        "connectedPattern": "conexión con {{target}}",
+        "notConnected": "sin conexión",
+        "outputPortHelp": "Pulsa Intro o Espacio para pasar la conexión al siguiente dispositivo posible."
       },
       "keyboardHelp": {
         "fireHeading": "Disparar átomos",
@@ -201,7 +231,10 @@
         "doNPattern": "Se dispararon {{count}} átomos. {{total}} átomos detectados.",
         "countsReset": "Todos los contadores se restablecieron a cero.",
         "watchOn": "Observación activada: medir el camino colapsa la superposición.",
-        "watchOff": "Observación desactivada: se permite la recombinación coherente."
+        "watchOff": "Observación desactivada: se permite la recombinación coherente.",
+        "portConnectionPattern": "{{output}} de {{device}}: {{connection}}.",
+        "noWireTarget": "Ningún otro dispositivo puede recibir esta conexión.",
+        "deviceDeletedPattern": "Eliminado: {{device}}."
       }
     }
   },

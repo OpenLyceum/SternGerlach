@@ -23,7 +23,7 @@ import { disposeOwnedChildren } from "../../../common/disposeOwnedChildren.js";
 import { FONTS } from "../../../common/SternGerlachViewConstants.js";
 import { StringManager } from "../../../i18n/StringManager.js";
 import SternGerlachColors from "../../../SternGerlachColors.js";
-import { MODEL_VIEW_SCALE } from "../../../SternGerlachConstants.js";
+import { COUNTER_READOUT_GAP, COUNTER_READOUT_MAX_WIDTH, MODEL_VIEW_SCALE } from "../../../SternGerlachConstants.js";
 import { type Counter, expectedDetectedFraction } from "../../model/devices/Counter.js";
 
 const BAR_WIDTH = 26;
@@ -89,18 +89,21 @@ export class CounterNode extends Node {
     const countText = new Text("0", {
       font: FONTS.READOUT_BOLD,
       fill: SternGerlachColors.controlSurfaceTextColorProperty,
+      maxWidth: COUNTER_READOUT_MAX_WIDTH,
     });
     this.addChild(countText);
 
     const percentText = new Text("", {
       font: FONTS.CAPTION,
       fill: SternGerlachColors.controlSurfaceTextColorProperty,
+      maxWidth: COUNTER_READOUT_MAX_WIDTH,
     });
     this.addChild(percentText);
 
     const sampleText = new Text("", {
       font: FONTS.DEVICE_DETAIL,
       fill: SternGerlachColors.controlSurfaceTextColorProperty,
+      maxWidth: COUNTER_READOUT_MAX_WIDTH,
     });
     this.addChild(sampleText);
 
@@ -110,15 +113,15 @@ export class CounterNode extends Node {
       bar.setRect(-BAR_WIDTH / 2, halfHeight - 2 - fraction * barMaxHeight, BAR_WIDTH, fraction * barMaxHeight);
 
       countText.string = `${count}`;
-      countText.left = halfWidth + 7;
+      countText.left = halfWidth + COUNTER_READOUT_GAP;
       countText.centerY = -8;
 
       percentText.string = total > 0 ? StringUtils.fillIn(percentPattern, { percent: toFixed(100 * fraction, 1) }) : "";
-      percentText.left = halfWidth + 7;
+      percentText.left = halfWidth + COUNTER_READOUT_GAP;
       percentText.top = countText.bottom + 1;
 
       sampleText.string = total > 0 ? StringUtils.fillIn(samplePattern, { total }) : "";
-      sampleText.left = halfWidth + 7;
+      sampleText.left = halfWidth + COUNTER_READOUT_GAP;
       sampleText.top = percentText.bottom + 1;
     };
     const countMultilink = new Multilink(

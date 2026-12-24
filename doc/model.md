@@ -106,7 +106,8 @@ vector); Random shows equal probabilities and Unknown shows nothing.
 
 The Experiment menu offers 17 presets, each with a "Try this" hint, plus Custom (free-form
 builder). Changing preset, system, initial state, Watch, wiring, or any analyzer or magnet setting
-clears the counters, so counts from different configurations never mix. Moving a device or
+clears the counters, so counts from different configurations never mix. The Unknown-State Lab
+prepares Unknown #1 while it is selected; leaving it restores the earlier initial state. Moving a device or
 changing the beam rate does not.
 
 | Group | Presets |
@@ -121,7 +122,7 @@ changing the beam rate does not.
 
 - **Spin ½**: 2-dimensional; analyzers split into 2 beams; observables Sx, Sy, Sz, Sn(θ, φ).
 - **Spin 1**: 3-dimensional; analyzers split into 3 beams (+1 top, 0 middle, −1 bottom).
-  Offered only when Preferences → Simulation enables Spin 1 (or `?spinOne`); otherwise the
+  Offered only when Preferences → Simulation enables Spin 1 (or `?spinOne=true`); otherwise the
   system choice is hidden and the sim stays on spin-½.
 
 ## Simplifications and assumptions

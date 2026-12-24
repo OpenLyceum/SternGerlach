@@ -4,7 +4,7 @@
  * The accessible screen summary read by screen readers (SceneryStack's
  * Interactive Description). `currentDetailsContentProperty` is a live DerivedProperty
  * over experiment, system, initial state, detection count, watch, dead-end
- * probability, and builder mode so screen-reader users can re-read the
+ * probability, and builder mode, followed by the result of every counter, so screen-reader users can re-read the
  * simulation's current state.
  */
 
@@ -16,6 +16,7 @@ import { StringManager } from "../../i18n/StringManager.js";
 import type { ExperimentDefinition } from "../model/ExperimentDefinition.js";
 import { InitialStateSetting } from "../model/InitialStateSetting.js";
 import type { SternGerlachModel } from "../model/SternGerlachModel.js";
+import { DeviceDescriber } from "./DeviceDescriber.js";
 
 export class SternGerlachScreenSummaryContent extends ScreenSummaryContent {
   public constructor(model: SternGerlachModel) {
@@ -102,7 +103,7 @@ export class SternGerlachScreenSummaryContent extends ScreenSummaryContent {
     super({
       playAreaContent: a11y.screenSummary.playAreaStringProperty,
       controlAreaContent: a11y.screenSummary.controlAreaStringProperty,
-      currentDetailsContent: currentDetailsContentProperty,
+      currentDetailsContent: [currentDetailsContentProperty, new DeviceDescriber(model).createResultsProperty()],
       interactionHintContent: a11y.screenSummary.interactionHintStringProperty,
     });
   }

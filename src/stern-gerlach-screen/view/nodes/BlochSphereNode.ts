@@ -1,7 +1,8 @@
 /**
  * BlochSphereNode.ts
  *
- * A compact spin-½ Bloch sphere: unit circle with X/Z axes and a state vector.
+ * A compact spin-½ Bloch sphere: unit circle with X/Y/Z axes and a state vector, in the same
+ * tilted projection as DirectionSphereNode so every direction, ±y included, is visible.
  * Drawn in local view coordinates; no PhET tandem instrumentation.
  */
 
@@ -12,6 +13,7 @@ import { disposeOwnedChildren } from "../../../common/disposeOwnedChildren.js";
 import type { BlochVector } from "../../../common/quantum/StateDisplay.js";
 import { FONTS } from "../../../common/SternGerlachViewConstants.js";
 import SternGerlachColors from "../../../SternGerlachColors.js";
+import { EQUATOR_INCLINATION, projectToView } from "./sphereProjection.js";
 
 const RADIUS = 48;
 
@@ -31,26 +33,25 @@ export class BlochSphereNode extends Node {
     });
     this.addChild(sphere);
 
-    // Equator and vertical meridian suggest the 3-D sphere in 2-D.
+    // The tipped equator and the three axes suggest the 3-D sphere in 2-D.
     this.addChild(
-      new Path(new Shape().ellipticalArc(0, 0, RADIUS, RADIUS * 0.35, 0, 0, 2 * Math.PI, false), {
+      new Path(new Shape().ellipse(0, 0, RADIUS, RADIUS * Math.sin(EQUATOR_INCLINATION), 0), {
         stroke: SternGerlachColors.experimentAreaStrokeProperty,
         lineWidth: 1,
         lineDash: [4, 3],
       }),
     );
-    this.addChild(
-      new Line(0, -RADIUS, 0, RADIUS, {
-        stroke: SternGerlachColors.experimentAreaStrokeProperty,
-        lineWidth: 1,
-      }),
-    );
-    this.addChild(
-      new Line(-RADIUS, 0, RADIUS, 0, {
-        stroke: SternGerlachColors.experimentAreaStrokeProperty,
-        lineWidth: 1,
-      }),
-    );
+    const plusX = projectToView(1, 0, 0, RADIUS);
+    const plusY = projectToView(0, 1, 0, RADIUS);
+    const plusZ = projectToView(0, 0, 1, RADIUS);
+    for (const axis of [plusX, plusY, plusZ]) {
+      this.addChild(
+        new Line(axis.negated(), axis, {
+          stroke: SternGerlachColors.experimentAreaStrokeProperty,
+          lineWidth: 1,
+        }),
+      );
+    }
 
     const labelFont = FONTS.CAPTION;
     const labelFill = SternGerlachColors.controlSurfaceTextColorProperty;
@@ -61,11 +62,15 @@ export class BlochSphereNode extends Node {
     zMinus.centerX = 0;
     zMinus.top = RADIUS + 2;
     const xPlus = new RichText("|+x⟩", { font: labelFont, fill: labelFill });
-    xPlus.left = RADIUS + 4;
-    xPlus.centerY = 0;
+    xPlus.centerX = plusX.x;
+    xPlus.top = plusX.y + 3;
+    const yPlus = new RichText("|+y⟩", { font: labelFont, fill: labelFill });
+    yPlus.left = RADIUS + 4;
+    yPlus.centerY = plusY.y;
     this.addChild(zPlus);
     this.addChild(zMinus);
     this.addChild(xPlus);
+    this.addChild(yPlus);
 
     const stateArrow = new Line(0, 0, 0, 0, {
       stroke: SternGerlachColors.particleColorProperty,
@@ -82,12 +87,9 @@ export class BlochSphereNode extends Node {
       if (!bloch) {
         return;
       }
-      // Project onto the XZ plane of the drawing (Y out of page).
-      const tipX = bloch.x * RADIUS;
-      const tipY = -bloch.z * RADIUS;
-      stateArrow.setPoint2(tipX, tipY);
-      stateTip.centerX = tipX;
-      stateTip.centerY = tipY;
+      const tip = projectToView(bloch.x, bloch.y, bloch.z, RADIUS);
+      stateArrow.setPoint2(tip);
+      stateTip.center = tip;
     };
     blochProperty.link(listener);
 

@@ -47,6 +47,30 @@ describe("SternGerlachModel", () => {
     expect(analyzers[1]?.typeProperty.value).toBe(AnalyzerType.X);
   });
 
+  it("leaving unknownLab restores the initial state it replaced", () => {
+    const model = new SternGerlachModel(seededRng(13));
+    model.initialStateProperty.value = InitialStateSetting.PLUS_X;
+    model.experimentProperty.value = presetByKey("unknownLab");
+    model.experimentProperty.value = presetByKey("zThenX");
+    expect(model.initialStateProperty.value).toBe(InitialStateSetting.PLUS_X);
+  });
+
+  it("leaving unknownLab keeps an initial state the user picked there", () => {
+    const model = new SternGerlachModel(seededRng(13));
+    model.experimentProperty.value = presetByKey("unknownLab");
+    model.initialStateProperty.value = InitialStateSetting.UNKNOWN_3;
+    model.experimentProperty.value = presetByKey("zThenX");
+    expect(model.initialStateProperty.value).toBe(InitialStateSetting.UNKNOWN_3);
+  });
+
+  it("Reset All from unknownLab returns to |+z⟩, whatever state the lab replaced", () => {
+    const model = new SternGerlachModel(seededRng(13));
+    model.initialStateProperty.value = InitialStateSetting.MINUS_X;
+    model.experimentProperty.value = presetByKey("unknownLab");
+    model.reset();
+    expect(model.initialStateProperty.value).toBe(InitialStateSetting.PLUS_Z);
+  });
+
   it("magnetIdentity preset starts the magnet dial at 72 (one full turn)", () => {
     const model = new SternGerlachModel(seededRng(17));
     model.experimentProperty.value = presetByKey("magnetIdentity");

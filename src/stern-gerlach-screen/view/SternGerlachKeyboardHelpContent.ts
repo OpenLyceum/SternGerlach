@@ -50,10 +50,7 @@ function wireSection(): KeyboardHelpSection {
 function blockerSection(): KeyboardHelpSection {
   const a11y = StringManager.getInstance().getSimA11yStrings().keyboardHelp;
   return new KeyboardHelpSection(a11y.blockerHeadingStringProperty, [
-    KeyboardHelpSectionRow.labelWithIcon(
-      a11y.blockerHelpStringProperty,
-      KeyboardHelpIconFactory.iconOrIcon(TextKeyNode.enter(), TextKeyNode.space()),
-    ),
+    KeyboardHelpSectionRow.labelWithIcon(a11y.blockerHelpStringProperty, KeyboardHelpIconFactory.arrowKeysRowIcon()),
   ]);
 }
 

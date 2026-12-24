@@ -6,7 +6,7 @@
  * on the right, and Reset All bottom-right.
  */
 
-import { Vector2 } from "scenerystack/dot";
+import type { Vector2 } from "scenerystack/dot";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
 import { Node, Rectangle } from "scenerystack/scenery";
 import { InfoButton, ResetAllButton, SceneryPhetConstants } from "scenerystack/scenery-phet";
@@ -51,15 +51,16 @@ export class SternGerlachScreenView extends ScreenView {
 
     // ── Experiment board ──────────────────────────────────────────────────────
     this.experimentAreaNode = new ExperimentAreaNode(model);
-    this.experimentAreaNode.left = SCREEN_VIEW_MARGIN;
-    this.experimentAreaNode.top = SCREEN_VIEW_MARGIN;
+    // Place the board by its origin: its bounds also cover whatever hangs over its edges.
+    this.experimentAreaNode.x = SCREEN_VIEW_MARGIN;
+    this.experimentAreaNode.y = SCREEN_VIEW_MARGIN;
     this.addChild(this.experimentAreaNode);
 
     // ── Initial-state panel (chooser + Bloch/ket readout), near the source ────
     const statePrep = new StatePreparationAreaNode(model, this);
-    statePrep.left = this.experimentAreaNode.left + 8;
+    statePrep.left = SCREEN_VIEW_MARGIN + 8;
     // Sit just above the beam line so the panel reads as attached to the source.
-    statePrep.bottom = this.experimentAreaNode.top + 200;
+    statePrep.bottom = SCREEN_VIEW_MARGIN + 200;
     this.addChild(statePrep);
 
     // ── Control panel (combo box list drops into this view, above everything) ──
@@ -75,15 +76,15 @@ export class SternGerlachScreenView extends ScreenView {
     const toolbox = new DeviceToolboxNode(model.isCustomProperty, {
       analyzer: {
         dragCreate: (event) => this.experimentAreaNode.createAndDragDevice(newAnalyzer, event),
-        clickCreate: () => model.graph.addDevice(newAnalyzer(this.spawnPosition(model))),
+        clickCreate: () => this.experimentAreaNode.addDeviceInFreeSpace(newAnalyzer, [statePrep]),
       },
       magnet: {
         dragCreate: (event) => this.experimentAreaNode.createAndDragDevice(newMagnet, event),
-        clickCreate: () => model.graph.addDevice(newMagnet(this.spawnPosition(model))),
+        clickCreate: () => this.experimentAreaNode.addDeviceInFreeSpace(newMagnet, [statePrep]),
       },
       counter: {
         dragCreate: (event) => this.experimentAreaNode.createAndDragDevice(newCounter, event),
-        clickCreate: () => model.graph.addDevice(newCounter(this.spawnPosition(model))),
+        clickCreate: () => this.experimentAreaNode.addDeviceInFreeSpace(newCounter, [statePrep]),
       },
     });
     toolbox.right = controlPanel.right;
@@ -130,15 +131,6 @@ export class SternGerlachScreenView extends ScreenView {
         pdomOrder: [statePrep, this.experimentAreaNode, controlPanel, toolbox, infoButton, resetAllButton],
       }),
     );
-  }
-
-  /** A staggered model position for a newly added builder device, to avoid stacking. */
-  private spawnPosition(model: SternGerlachModel): Vector2 {
-    // Two staggered diagonals of 6 slots each before positions repeat.
-    const slot = model.graph.devices.length % 12;
-    const step = slot % 6;
-    const row = Math.floor(slot / 6);
-    return new Vector2(1.0 + step * 0.14 + row * 0.07, 0.7 - step * 0.16 - row * 0.4);
   }
 
   /** Resets view-side state. */

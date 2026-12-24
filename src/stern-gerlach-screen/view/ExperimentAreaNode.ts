@@ -13,10 +13,10 @@
  * profile.
  */
 
-import { DerivedProperty, PatternStringProperty, Property, type TReadOnlyProperty } from "scenerystack/axon";
-import { roundSymmetric, Vector2 } from "scenerystack/dot";
+import { DerivedProperty, Property, type TReadOnlyProperty } from "scenerystack/axon";
+import { Bounds2, roundSymmetric, Vector2 } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
-import { ModelViewTransform2 } from "scenerystack/phetcommon";
+import { ModelViewTransform2, StringUtils } from "scenerystack/phetcommon";
 import type { PressListenerEvent, TColor } from "scenerystack/scenery";
 import {
   DragListener,
@@ -28,27 +28,32 @@ import {
   RichText,
   Text,
 } from "scenerystack/scenery";
-import { RectangularPushButton, RectangularRadioButtonGroup } from "scenerystack/sun";
+import { Panel, RectangularPushButton, RectangularRadioButtonGroup } from "scenerystack/sun";
 import { AnalyzerType } from "../../common/quantum/AnalyzerType.js";
 import { FLAT_RECTANGULAR_BUTTON_OPTIONS, LIGHT_SURFACE_TEXT_FILL } from "../../common/SternGerlachButtonOptions.js";
 import { FONTS, MARGINS, SPACING } from "../../common/SternGerlachViewConstants.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import SternGerlachColors from "../../SternGerlachColors.js";
 import {
+  COUNTER_READOUT_GAP,
+  COUNTER_READOUT_MAX_WIDTH,
   EXPERIMENT_AREA_HEIGHT,
   EXPERIMENT_AREA_WIDTH,
   MODEL_ORIGIN_IN_AREA_X,
   MODEL_ORIGIN_IN_AREA_Y,
   MODEL_VIEW_SCALE,
+  PANEL_CORNER_RADIUS,
 } from "../../SternGerlachConstants.js";
 import { Analyzer, NO_BLOCKED_OUTPUT } from "../model/devices/Analyzer.js";
 import { Counter } from "../model/devices/Counter.js";
 import type { ExperimentDevice } from "../model/devices/ExperimentDevice.js";
 import { Magnet } from "../model/devices/Magnet.js";
 import { ParticleSource, SourceMode } from "../model/devices/ParticleSource.js";
+import type { WireProblem } from "../model/ExperimentGraph.js";
 import type { SternGerlachModel } from "../model/SternGerlachModel.js";
 import { Wire } from "../model/Wire.js";
 import { BeamCanvasNode } from "./BeamCanvasNode.js";
+import { DeviceDescriber } from "./DeviceDescriber.js";
 import { AnglesDialog } from "./dialogs/AnglesDialog.js";
 import { AnalyzerNode, analyzerLabelMarkup } from "./nodes/AnalyzerNode.js";
 import { CounterNode } from "./nodes/CounterNode.js";
@@ -65,8 +70,19 @@ const GRID = 0.1;
 const CONNECT_THRESHOLD = 26;
 /** Keyboard nudge per arrow press, model units. */
 const KEYBOARD_STEP = 0.1;
+/** Least distance between the system chooser and the board's left edge, pixels. */
+const CHOOSER_GAP = 6;
+/** Room taken by the source's own controls above (beam slider) and below (mode radios) its body, pixels. */
+const SOURCE_CONTROLS_HEIGHT = 58;
+/** Clearance kept around existing devices when placing a new one from the toolbox, pixels. */
+const FREE_SPACE_GAP = 6;
+/** How long the reason for a refused connection stays on the board, seconds. */
+const NOTICE_DURATION = 4;
 /** Extra padding (model units) keeping device bodies inside the board. */
 const BOARD_MARGIN = 0.05;
+
+/** An input port near the pointer during a wiring drag; `problem` is why it can't be used, if it can't. */
+type WiringTarget = { readonly device: ExperimentDevice; readonly problem: WireProblem | null };
 
 export class ExperimentAreaNode extends Node {
   /** Maps between experiment model coordinates and this node's local view frame. */
@@ -78,6 +94,14 @@ export class ExperimentAreaNode extends Node {
   private readonly particleLayer: ParticleLayerNode;
   private readonly beamLayer: BeamCanvasNode;
   private readonly overlayLayer: Node;
+
+  /** Words for the parallel DOM: device names, port connections, counter results. */
+  private readonly describer: DeviceDescriber;
+
+  /** Briefly says why a dropped wire was refused. */
+  private readonly noticeText: Text;
+  private readonly noticeNode: Node;
+  private noticeTimeRemaining = 0;
 
   /** Persistent system chooser (not rebuilt with devices — see SourceSystemChooserNode). */
   private readonly systemChooser: SourceSystemChooserNode;
@@ -94,12 +118,16 @@ export class ExperimentAreaNode extends Node {
   // Input port handles for the current devices, for highlighting legal wiring targets.
   private inputPorts: Map<ExperimentDevice, PortNode> = new Map();
 
+  // Focusable containers of the current devices (builder mode), so focus can move after a deletion.
+  private deviceContainers: Map<ExperimentDevice, Node> = new Map();
+
   // Body-move drag listeners for the current devices, so a toolbox drag-out can hand off to one.
   private deviceDragListeners: Map<ExperimentDevice, { listener: DragListener; visual: Node }> = new Map();
 
   public constructor(model: SternGerlachModel) {
     super();
     this.model = model;
+    this.describer = new DeviceDescriber(model);
 
     this.mvt = ModelViewTransform2.createSinglePointScaleInvertedYMapping(
       Vector2.ZERO,
@@ -125,6 +153,21 @@ export class ExperimentAreaNode extends Node {
     this.addChild(this.particleLayer);
     this.addChild(this.beamLayer);
     this.addChild(this.overlayLayer);
+
+    this.noticeText = new Text("", {
+      font: FONTS.SMALL,
+      fill: SternGerlachColors.controlSurfaceTextColorProperty,
+      maxWidth: EXPERIMENT_AREA_WIDTH / 2,
+    });
+    this.noticeNode = new Panel(this.noticeText, {
+      fill: SternGerlachColors.controlSurfaceColorProperty,
+      stroke: SternGerlachColors.panelBorderColorProperty,
+      cornerRadius: PANEL_CORNER_RADIUS,
+      xMargin: MARGINS.TOOL_X,
+      yMargin: MARGINS.TOOLBOX_Y,
+      visible: false,
+    });
+    this.overlayLayer.addChild(this.noticeNode);
 
     // System radios sit beside the source and outlive device-layer rebuilds.
     this.systemChooser = new SourceSystemChooserNode(model.systemProperty, model.spinOneEnabledProperty);
@@ -164,6 +207,10 @@ export class ExperimentAreaNode extends Node {
     for (const counterNode of this.counterNodes) {
       counterNode.stepFlash(dt);
     }
+    if (this.noticeTimeRemaining > 0) {
+      this.noticeTimeRemaining -= dt;
+      this.noticeNode.visible = this.noticeTimeRemaining > 0;
+    }
   }
 
   /**
@@ -180,6 +227,59 @@ export class ExperimentAreaNode extends Node {
     this.model.graph.addDevice(device);
     const entry = this.deviceDragListeners.get(device);
     entry?.listener.press(event, entry.visual);
+  }
+
+  /**
+   * Adds a device (from a toolbox click or key press) in the first spot where it and its controls
+   * overlap nothing else, or the least crowded spot on a full board.
+   * @param factory - builds the device given its initial model position
+   * @param obstacles - nodes outside the board's own tree that cover part of it
+   */
+  public addDeviceInFreeSpace(factory: (position: Vector2) => ExperimentDevice, obstacles: Node[]): void {
+    const device = factory(new Vector2(0, 0));
+    this.model.graph.addDevice(device);
+    const container = this.deviceContainers.get(device);
+    if (!container) {
+      return;
+    }
+    const occupied = [
+      ...[...this.deviceContainers.values()].filter((other) => other !== container).map((other) => other.visibleBounds),
+      ...obstacles.map((node) => this.globalToLocalBounds(node.localToGlobalBounds(node.localBounds))),
+      ...(this.systemChooser.visible ? [this.systemChooser.bounds] : []),
+    ].map((bounds) => bounds.dilated(FREE_SPACE_GAP));
+
+    // Footprint relative to the device's own position, since the controls are not centered on it.
+    const footprint = container.visibleBounds.shifted(container.translation.negated());
+    let best = device.positionProperty.value;
+    let bestOverlap = Number.POSITIVE_INFINITY;
+    for (const position of this.gridPositions(footprint)) {
+      const bounds = footprint.shifted(this.mvt.modelToViewPosition(position));
+      const overlap = occupied.reduce((sum, other) => sum + overlapArea(bounds, other), 0);
+      if (overlap < bestOverlap) {
+        best = position;
+        bestOverlap = overlap;
+      }
+      if (overlap === 0) {
+        break;
+      }
+    }
+    device.positionProperty.value = best;
+  }
+
+  /** Grid positions that keep a footprint on the board: rows nearest the beam line first, left to right. */
+  private gridPositions(footprint: Bounds2): Vector2[] {
+    const onBoard = this.mvt.viewToModelBounds(new Bounds2(0, 0, EXPERIMENT_AREA_WIDTH, EXPERIMENT_AREA_HEIGHT));
+    const margins = this.mvt.viewToModelBounds(footprint.shifted(this.mvt.modelToViewPosition(Vector2.ZERO)));
+    const steps = (min: number, max: number): number[] => {
+      const first = Math.ceil(min / GRID);
+      return Array.from({ length: Math.max(0, Math.floor(max / GRID) - first + 1) }, (_, i) => (first + i) * GRID);
+    };
+    // Atoms fly rightward, so nothing useful goes behind the source.
+    const sourceX = this.model.graph.getSource()?.positionProperty.value.x ?? 0;
+    const xs = steps(Math.max(sourceX, onBoard.minX - margins.minX), onBoard.maxX - margins.maxX);
+    const ys = steps(onBoard.minY - margins.minY, onBoard.maxY - margins.maxY);
+    ys.sort((a, b) => Math.abs(a) - Math.abs(b));
+    return ys.flatMap((y) => xs.map((x) => new Vector2(x, y)));
   }
 
   /**
@@ -202,6 +302,7 @@ export class ExperimentAreaNode extends Node {
     this.counterNodes = [];
     this.inputPorts = new Map();
     this.deviceDragListeners = new Map();
+    this.deviceContainers = new Map();
 
     const editable = this.model.isCustomProperty.value;
     for (const device of this.model.graph.devices) {
@@ -211,7 +312,8 @@ export class ExperimentAreaNode extends Node {
   }
 
   /**
-   * Pins the system chooser to the left of the current source. The chooser itself is not
+   * Pins the system chooser below the current source's own controls (or above them near the
+   * board's bottom edge), so it stays on the board wherever the source is. The chooser itself is not
    * disposed on rebuild — only its position tracking is rewired to the new source instance.
    */
   private syncSystemChooser(): void {
@@ -226,8 +328,12 @@ export class ExperimentAreaNode extends Node {
     const layout = () => {
       const viewPos = this.mvt.modelToViewPosition(source.positionProperty.value);
       const halfWidth = source.halfWidth * MODEL_VIEW_SCALE;
-      this.systemChooser.right = viewPos.x - halfWidth - 10;
-      this.systemChooser.centerY = viewPos.y;
+      const halfHeight = source.halfHeight * MODEL_VIEW_SCALE;
+      const { width, height } = this.systemChooser;
+      this.systemChooser.left = Math.max(CHOOSER_GAP, viewPos.x - Math.max(halfWidth, width / 2));
+      const below = viewPos.y + halfHeight + SOURCE_CONTROLS_HEIGHT;
+      this.systemChooser.top =
+        below + height <= EXPERIMENT_AREA_HEIGHT ? below : viewPos.y - halfHeight - SOURCE_CONTROLS_HEIGHT - height;
     };
     source.positionProperty.link(layout);
     this.unlinkSystemChooser = () => source.positionProperty.unlink(layout);
@@ -309,7 +415,10 @@ export class ExperimentAreaNode extends Node {
         barFillProperty,
         this.model.particleSystem.particleDetectedEmitter,
       );
+      const resultProperty = this.describer.createCounterResultProperty(device);
+      counterNode.accessibleParagraph = resultProperty;
       counterNode.disposeEmitter.addListener(() => {
+        resultProperty.dispose();
         this.model.graph.wiresChangedEmitter.removeListener(wireListener);
         barFillProperty.dispose();
       });
@@ -369,10 +478,30 @@ export class ExperimentAreaNode extends Node {
     // trail, and `visual` is a descendant of the focused Node, not an ancestor.
     visual.addInputListener(moveListener.dragListener);
     visual.cursor = "pointer";
-    container.addInputListener(moveListener.keyboardDragListener);
+    // Key presses bubble, so the keyboard half is attached only while the container itself has focus.
+    // Otherwise it would take the arrow keys meant for a radio button, spinner or slider inside the
+    // container (disabling it is not enough: its keydown handler still prevents the default action).
+    // Scenery's focus and blur events don't bubble: they fire only for the container itself.
+    const { keyboardDragListener } = moveListener;
+    const detachKeyboardDrag = () => {
+      if (container.hasInputListener(keyboardDragListener)) {
+        keyboardDragListener.interrupt();
+        container.removeInputListener(keyboardDragListener);
+      }
+    };
+    const focusListener = {
+      focus: () => {
+        if (!container.hasInputListener(keyboardDragListener)) {
+          container.addInputListener(keyboardDragListener);
+        }
+      },
+      blur: detachKeyboardDrag,
+    };
+    container.addInputListener(focusListener);
     container.disposeEmitter.addListener(() => {
+      container.removeInputListener(focusListener);
       visual.removeInputListener(moveListener.dragListener);
-      container.removeInputListener(moveListener.keyboardDragListener);
+      detachKeyboardDrag();
       moveListener.dispose();
     });
     this.deviceDragListeners.set(device, { listener: moveListener.dragListener, visual });
@@ -380,7 +509,10 @@ export class ExperimentAreaNode extends Node {
     // Keyboard: focusable, arrow-drag to move, Delete/Backspace to remove.
     container.tagName = "div";
     container.focusable = true;
-    container.accessibleName = this.deviceAccessibleName(device);
+    const nameProperty = this.describer.createNameProperty(device);
+    container.accessibleName = nameProperty;
+    container.disposeEmitter.addListener(() => nameProperty.dispose());
+    this.deviceContainers.set(device, container);
 
     if (device.isDeletable) {
       container.addInputListener({
@@ -392,7 +524,7 @@ export class ExperimentAreaNode extends Node {
           }
           const key = event.domEvent?.key;
           if (key === "Delete" || key === "Backspace") {
-            this.model.graph.removeDevice(device);
+            this.deleteDevice(device, true);
           }
         },
       });
@@ -473,6 +605,10 @@ export class ExperimentAreaNode extends Node {
       });
     }
 
+    const accessibleName = this.describer.createDevicePatternProperty(
+      a11y.controls.blockerRadioGroupPatternStringProperty,
+      analyzer,
+    );
     const group = new RectangularRadioButtonGroup(analyzer.blockedOutputProperty, items, {
       orientation: "horizontal",
       spacing: SPACING.COMPACT_DEVICE,
@@ -481,8 +617,9 @@ export class ExperimentAreaNode extends Node {
         xMargin: MARGINS.COMPACT_X,
         yMargin: MARGINS.COMPACT_Y,
       },
-      accessibleName: a11y.controls.blockerRadioGroupStringProperty,
+      accessibleName,
     });
+    group.disposeEmitter.addListener(() => accessibleName.dispose());
     group.centerX = 0;
     group.top = visual.bottom + 4;
     return group;
@@ -566,27 +703,52 @@ export class ExperimentAreaNode extends Node {
       font: FONTS.SUBHEADING,
       fill: SternGerlachColors.analyzerLabelFillProperty,
     });
+    const accessibleName = this.describer.createDevicePatternProperty(
+      strings.getSimA11yStrings().builder.deleteDevicePatternStringProperty,
+      device,
+    );
     const button = new Rectangle(0, 0, 18, 18, {
       cornerRadius: 4,
       fill: SternGerlachColors.destructiveButtonFillProperty,
       cursor: "pointer",
       children: [label],
       tagName: "button",
-      accessibleName: strings.getSimA11yStrings().builder.deleteDeviceButtonStringProperty,
+      accessibleName,
     });
     label.center = new Vector2(9, 9);
     button.right = visual.right + 6;
     button.bottom = visual.top - 2;
     const fireListener = new FireListener({
-      fire: () => this.model.graph.removeDevice(device),
+      fire: (event) => this.deleteDevice(device, event?.isFromPDOM() === true),
     });
     button.addInputListener(fireListener);
     button.disposeEmitter.addListener(() => {
       button.removeInputListener(fireListener);
       fireListener.dispose();
       label.dispose();
+      accessibleName.dispose();
     });
     return button;
+  }
+
+  /**
+   * Deletes a device and announces it. Its node is gone afterwards, so for keyboard users
+   * (`moveFocus`) focus goes to the device that took its place in the order, or the one before.
+   */
+  private deleteDevice(device: ExperimentDevice, moveFocus: boolean): void {
+    const { graph } = this.model;
+    const name = this.describer.getName(device);
+    const index = graph.devices.indexOf(device);
+    graph.removeDevice(device);
+    if (moveFocus) {
+      const neighbour = graph.devices[index] ?? graph.devices[index - 1];
+      if (neighbour) {
+        this.deviceContainers.get(neighbour)?.focus();
+      }
+    }
+    this.addAccessibleContextResponse(
+      StringUtils.fillIn(this.responses.deviceDeletedPatternStringProperty, { device: name }),
+    );
   }
 
   /**
@@ -597,23 +759,15 @@ export class ExperimentAreaNode extends Node {
     const a11y = StringManager.getInstance().getSimA11yStrings();
     const offset = device.getOutputPortOffset(outputIndex, this.model.systemProperty.value);
     const port = new PortNode(offset.x * MODEL_VIEW_SCALE, -offset.y * MODEL_VIEW_SCALE, true);
-    port.tagName = "div";
-    port.focusable = true;
-    // Derived from a locale-lived string property, so it must be disposed with the port.
-    const accessibleName = new PatternStringProperty(a11y.builder.outputPortPatternStringProperty, {
-      index: outputIndex + 1,
-    });
+    port.tagName = "button";
+    // Derived from locale-lived string properties, so it must be disposed with the port.
+    const accessibleName = this.describer.createPortNameProperty(device, outputIndex);
     port.accessibleName = accessibleName;
+    port.accessibleHelpText = a11y.builder.outputPortHelpStringProperty;
 
-    // Keyboard wiring: each activation re-routes this output to the next legal target.
-    port.addInputListener({
-      keydown: (event) => {
-        const key = event.domEvent?.key;
-        if (key === "Enter" || key === " ") {
-          this.cycleWireTarget(device, outputIndex);
-        }
-      },
-    });
+    // Keyboard wiring: each activation (Enter, Space, or a screen reader's own click) re-routes
+    // this output to the next legal target. The DragListener below ignores these clicks.
+    port.addInputListener({ click: () => this.cycleWireTarget(device, outputIndex) });
 
     let rubberBand: Path | null = null;
     const listener = new DragListener({
@@ -634,11 +788,14 @@ export class ExperimentAreaNode extends Node {
         );
         const here = this.globalToLocalPoint(event.pointer.point);
         rubberBand.shape = new Shape().moveTo(start.x, start.y).lineTo(here.x, here.y);
-        this.highlightTarget(this.findTarget(here, device));
+        const target = this.findTarget(here, device, outputIndex);
+        this.highlightTarget(target && target.problem === null ? target.device : null);
       },
       end: (event) => {
         // On interruption `event` is null; then just cancel (no connection).
-        const target = event ? this.findTarget(this.globalToLocalPoint(event.pointer.point), device) : null;
+        const target = event
+          ? this.findTarget(this.globalToLocalPoint(event.pointer.point), device, outputIndex)
+          : null;
         this.highlightTarget(null);
         if (rubberBand) {
           this.overlayLayer.removeChild(rubberBand);
@@ -646,8 +803,10 @@ export class ExperimentAreaNode extends Node {
           rubberBand = null;
         }
         // Mutate the graph last: adding a wire rebuilds the wire layer.
-        if (target) {
-          this.connect(device, outputIndex, target);
+        if (target?.problem) {
+          this.explainRefusal(target.device, target.problem);
+        } else if (target) {
+          this.connect(device, outputIndex, target.device);
         }
       },
     });
@@ -668,6 +827,7 @@ export class ExperimentAreaNode extends Node {
    * presses cycle through every possible connection.
    */
   private cycleWireTarget(source: ExperimentDevice, outputIndex: number): void {
+    const before = this.model.graph.getNext(source, outputIndex);
     // One structural edit: the detach and the re-attach must not be seen as two separate changes.
     this.model.graph.batch(() => {
       const existing = this.model.graph.getWireFrom(source, outputIndex);
@@ -686,11 +846,51 @@ export class ExperimentAreaNode extends Node {
         this.model.graph.addWire(new Wire(source, outputIndex, next));
       }
     });
+    if (this.model.graph.getNext(source, outputIndex) === before) {
+      this.addAccessibleContextResponse(this.responses.noWireTargetStringProperty);
+    } else {
+      this.announceConnection(source, outputIndex);
+    }
   }
 
-  /** The device whose input port is closest to a point (within threshold), excluding the source. */
-  private findTarget(point: Vector2, from: ExperimentDevice): ExperimentDevice | null {
-    let best: ExperimentDevice | null = null;
+  /** Tells screen-reader users what an output port is connected to now. */
+  private announceConnection(source: ExperimentDevice, outputIndex: number): void {
+    this.addAccessibleContextResponse(
+      StringUtils.fillIn(this.responses.portConnectionPatternStringProperty, {
+        output: this.describer.getOutputName(source, outputIndex),
+        device: this.describer.getName(source),
+        connection: this.describer.getConnection(source, outputIndex),
+      }),
+    );
+  }
+
+  private get responses() {
+    return StringManager.getInstance().getSimA11yStrings().responses;
+  }
+
+  /** Shows, for a few seconds beside the port, why a wire could not be dropped there. */
+  private explainRefusal(target: ExperimentDevice, problem: WireProblem): void {
+    const strings = StringManager.getInstance().getWiringStrings();
+    const reason =
+      problem.kind === "differentSource"
+        ? strings.differentSourceStringProperty.value
+        : strings.cycleStringProperty.value;
+    this.noticeText.string = reason;
+    const port = this.mvt.modelToViewPosition(target.getInputPortPosition());
+    const { width, height } = this.noticeNode;
+    this.noticeNode.left = Math.max(0, Math.min(EXPERIMENT_AREA_WIDTH - width, port.x - width / 2));
+    this.noticeNode.top = Math.max(0, port.y - CONNECT_THRESHOLD - height);
+    this.noticeNode.visible = true;
+    this.noticeTimeRemaining = NOTICE_DURATION;
+    this.addAccessibleContextResponse(reason);
+  }
+
+  /**
+   * The input port closest to a point (within threshold) for a wire leaving the given output.
+   * A legal target wins over an illegal one, which is reported with the reason it is illegal.
+   */
+  private findTarget(point: Vector2, from: ExperimentDevice, outputIndex: number): WiringTarget | null {
+    let best: WiringTarget | null = null;
     let bestDistance = CONNECT_THRESHOLD;
     for (const device of this.model.graph.devices) {
       if (device === from || !device.hasInput) {
@@ -698,8 +898,14 @@ export class ExperimentAreaNode extends Node {
       }
       const portPos = this.mvt.modelToViewPosition(device.getInputPortPosition());
       const distance = portPos.distance(point);
-      if (distance < bestDistance) {
-        best = device;
+      if (distance >= CONNECT_THRESHOLD) {
+        continue;
+      }
+      const problem = this.model.graph.getRewireProblem(new Wire(from, outputIndex, device));
+      const isBetterKind = best === null || (best.problem !== null && problem === null);
+      const isSameKind = best !== null && (best.problem === null) === (problem === null);
+      if (isBetterKind || (isSameKind && distance < bestDistance)) {
+        best = { device, problem };
         bestDistance = distance;
       }
     }
@@ -716,9 +922,8 @@ export class ExperimentAreaNode extends Node {
   private connect(source: ExperimentDevice, outputIndex: number, target: ExperimentDevice): void {
     const existing = this.model.graph.getWireFrom(source, outputIndex);
     const wire = new Wire(source, outputIndex, target);
-    // Validate before touching the graph: re-dropping onto the current target or an illegal
-    // target is a no-op and must not clear the counters as a configuration change would.
-    if (existing?.target === target || !this.model.graph.canRewire(wire)) {
+    // Re-dropping onto the current target must not clear the counters as a configuration change would.
+    if (existing?.target === target) {
       return;
     }
     // One structural edit: a re-route must not surface as a disconnect followed by a connect.
@@ -728,6 +933,7 @@ export class ExperimentAreaNode extends Node {
       }
       this.model.graph.addWire(wire);
     });
+    this.announceConnection(source, outputIndex);
   }
 
   /** Snaps a device to the coarse builder grid, then keeps it on the board. */
@@ -737,10 +943,13 @@ export class ExperimentAreaNode extends Node {
     this.clampToBoard(device);
   }
 
-  /** Keeps a device's body inside the experiment board. */
+  /** Keeps a device's body, and a counter's readout beside it, inside the experiment board. */
   private clampToBoard(device: ExperimentDevice): void {
     const minViewX = (device.halfWidth + BOARD_MARGIN) * MODEL_VIEW_SCALE;
-    const maxViewX = EXPERIMENT_AREA_WIDTH - (device.halfWidth + BOARD_MARGIN) * MODEL_VIEW_SCALE;
+    const maxViewX =
+      EXPERIMENT_AREA_WIDTH -
+      (device.halfWidth + BOARD_MARGIN) * MODEL_VIEW_SCALE -
+      (device instanceof Counter ? COUNTER_READOUT_GAP + COUNTER_READOUT_MAX_WIDTH : 0);
     const minViewY = (device.halfHeight + BOARD_MARGIN) * MODEL_VIEW_SCALE;
     const maxViewY = EXPERIMENT_AREA_HEIGHT - (device.halfHeight + BOARD_MARGIN) * MODEL_VIEW_SCALE;
     const view = this.mvt.modelToViewPosition(device.positionProperty.value);
@@ -748,19 +957,11 @@ export class ExperimentAreaNode extends Node {
       new Vector2(Math.min(maxViewX, Math.max(minViewX, view.x)), Math.min(maxViewY, Math.max(minViewY, view.y))),
     );
   }
+}
 
-  /** Accessible name for a builder-mode device container (live StringProperty for locale switches). */
-  private deviceAccessibleName(device: ExperimentDevice): TReadOnlyProperty<string> {
-    const a11y = StringManager.getInstance().getSimA11yStrings().builder;
-    if (device instanceof ParticleSource) {
-      return a11y.sourceDeviceStringProperty;
-    }
-    if (device instanceof Analyzer) {
-      return a11y.analyzerDeviceStringProperty;
-    }
-    if (device instanceof Magnet) {
-      return a11y.magnetDeviceStringProperty;
-    }
-    return a11y.counterDeviceStringProperty;
-  }
+/** Area shared by two bounds, 0 when they don't overlap. */
+function overlapArea(a: Bounds2, b: Bounds2): number {
+  const width = Math.min(a.maxX, b.maxX) - Math.max(a.minX, b.minX);
+  const height = Math.min(a.maxY, b.maxY) - Math.max(a.minY, b.minY);
+  return width > 0 && height > 0 ? width * height : 0;
 }

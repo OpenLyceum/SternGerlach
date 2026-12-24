@@ -58,10 +58,21 @@
     "blockedArm": "Prepare |+z⟩. One SGx arm is blocked, so interference is gone even with Watch off — removing a path is not the same as recording which-path.",
     "magnet": "Prepare |+z⟩, then dial the magnet field to precess the spin before SGx. Counts should oscillate with field strength.",
     "magnetIdentity": "Field starts at 72, where U = I for both systems, so SGx matches the no-magnet case. Spin ½ precesses twice as fast as spin 1: at 36 it has already turned a full circle (U = −I, an invisible sign), and at 9 every spin-½ atom exits +x.",
-    "recombination": "Prepare |+z⟩. Merging selected paths before the next analyzer can restore coherence — compare Watch on versus off.",
+    "recombination": "Prepare |+x⟩. Merging selected paths before the next analyzer can restore coherence — compare Watch on versus off.",
     "unknownLab": "Mystery state Unknown #1 is prepared. Use the counters (try Z, then X or Y) to infer which eigenstate it is — without peeking at the Bloch sphere.",
-    "spin1Intro": "Enable Spin 1 in Preferences (or ?spinOne). A Z analyzer then splits into three beams (+1 / 0 / −1). Pair with Recombination next.",
+    "spin1Intro": "Enable Spin 1 in Preferences (or ?spinOne=true). A Z analyzer then splits into three beams (+1 / 0 / −1). Pair with Recombination next.",
     "custom": "Prepare a named eigenstate near the source, then build your own apparatus: drag devices, wire ports, and try blocking an exit."
+  },
+  "experimentGuidanceSpinOne": {
+    "singleX": "With |+z⟩ prepared, an X measurement splits 25/50/25 (+1 / 0 / −1). Try |+x⟩ next — then UP should get every atom.",
+    "singleY": "With |+z⟩ prepared, a Y measurement also splits 25/50/25 (+1 / 0 / −1). Try preparing |+x⟩ and compare with an X analyzer.",
+    "singleN": "Prepare |+z⟩, open Angles… on the analyzer, and vary θ. For spin 1, UP should follow P(+n̂) = cos⁴(θ/2).",
+    "zThenX": "With |+z⟩ prepared, the first SGz sends everything UP. That beam is still |+z⟩, so SGx on it splits 25/50/25 (+1 / 0 / −1).",
+    "zThenY": "With |+z⟩ prepared, the first SGz sends everything UP. That beam is still |+z⟩, so SGy on it splits 25/50/25 (+1 / 0 / −1) — same story as Z then X on the third axis.",
+    "xThenZ": "Prepare |+x⟩ so the first SGx sends everything UP; then SGz on that beam splits 25/50/25 (+1 / 0 / −1). Compare with |+z⟩ prepared: order and preparation both matter.",
+    "threePolarizers": "Prepare |+z⟩. Unlike the interferometer, each stage collapses: the middle SGx splits 25/50/25 (+1 / 0 / −1), and the final SGz on the UP branch splits 25/50/25 again.",
+    "blockedArm": "Prepare |+z⟩. Only one of the three SGx arms is blocked, so the other two still interfere: with Watch off, 75% of the detected atoms reach UP. Turn Watch on and UP and DOWN become equal, about 42% each.",
+    "spin1Intro": "A Z analyzer splits spin 1 into three beams (+1 / 0 / −1). Prepare |+x⟩ to see them split 25/50/25, then try Recombination."
   },
   "statePreparation": {
     "title": "Prepared State",
@@ -78,6 +89,10 @@
     "analyzer": "Analyzer",
     "magnet": "Magnet",
     "counter": "Counter"
+  },
+  "wiring": {
+    "cycle": "That connection would make a loop.",
+    "differentSource": "That device already receives atoms from another device."
   },
   "controls": {
     "experiment": "Experiment",
@@ -125,7 +140,7 @@
     "real": "Real",
     "imaginary": "Imaginary",
     "howToUseTitle": "How to Use This Simulation",
-    "howToUseStep1": "Start with an experiment preset, or switch System to Custom and drag analyzers, magnets, and counters onto the board to build your own.",
+    "howToUseStep1": "Start with an experiment preset, or choose Custom in the Experiment menu and drag analyzers, magnets, and counters onto the board to build your own.",
     "howToUseStep2": "Set the initial state near the source: |+z⟩ is the default. Try |−z⟩, |+x⟩, or |−x⟩ next; Random and Unknown are for mixture and mystery exercises later.",
     "howToUseStep3": "Fire a single atom to watch it travel through the apparatus, or switch to Continuous and turn on Watch to see many at once.",
     "howToUseStep4": "Turn on Expected Values and use the Do-N buttons to run large batches, then check whether the counter statistics converge to the prediction.",
@@ -144,6 +159,13 @@
       },
       "currentDetailsPattern": "{{experiment}}, {{system}} system. Initial state: {{initialState}}. Atoms detected: {{total}}. Watch is {{watchStatus}}. Lost probability: {{deadEnd}}%.",
       "currentDetailsBuilderSuffix": " Builder mode is active.",
+      "results": {
+        "resultsPattern": "Counter results: {{results}}.",
+        "noCounters": "no counters on the board",
+        "counterPattern": "{{counter}}, fed by {{feed}}: count {{count}}, {{percent}}% of detected atoms",
+        "counterWithExpectedPattern": "{{result}}, expected {{percent}}%",
+        "noFeed": "nothing"
+      },
       "watchOn": "on",
       "watchOff": "off",
       "controls": {
@@ -170,18 +192,26 @@
         "userStateRealPattern": "Real part of amplitude {{index}}",
         "userStateImagPattern": "Imaginary part of amplitude {{index}}",
         "statePreparationRegion": "Initial-state preparation",
-        "blockerRadioGroup": "Block an analyzer exit",
+        "blockerRadioGroupPattern": "Block an exit of {{device}}",
         "howToUseButton": "Open how-to-use guide"
       },
       "builder": {
         "analyzerTypeComboBox": "Analyzer measurement direction",
         "magnetTypeRadioGroup": "Magnet field direction",
-        "deleteDeviceButton": "Delete this device",
+        "deleteDevicePattern": "Delete {{device}}",
         "sourceDevice": "Particle source",
-        "analyzerDevice": "Stern–Gerlach analyzer",
-        "magnetDevice": "Magnet",
-        "counterDevice": "Particle counter",
-        "outputPortPattern": "Output port {{index}}, press Enter or Space to cycle its connection"
+        "analyzerDevicePattern": "Stern–Gerlach analyzer {{number}}",
+        "magnetDevicePattern": "Magnet {{number}}",
+        "counterDevicePattern": "Particle counter {{number}}",
+        "outputSingle": "output",
+        "outputUp": "plus output",
+        "outputDown": "minus output",
+        "outputZero": "zero output",
+        "outputOfDevicePattern": "{{output}} of {{device}}",
+        "outputPortPattern": "{{output}} of {{device}}, {{connection}}",
+        "connectedPattern": "connected to {{target}}",
+        "notConnected": "not connected",
+        "outputPortHelp": "Press Enter or Space to move the connection to the next possible device."
       },
       "keyboardHelp": {
         "fireHeading": "Fire atoms",
@@ -201,7 +231,10 @@
         "doNPattern": "Fired {{count}} atoms. {{total}} atoms detected.",
         "countsReset": "All counters reset to zero.",
         "watchOn": "Watch on: which-path measurement collapses superposition.",
-        "watchOff": "Watch off: coherent recombination allowed."
+        "watchOff": "Watch off: coherent recombination allowed.",
+        "portConnectionPattern": "{{output}} of {{device}} is now {{connection}}.",
+        "noWireTarget": "No other device can take this connection.",
+        "deviceDeletedPattern": "{{device}} deleted."
       }
     }
   },

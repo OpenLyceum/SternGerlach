@@ -11,7 +11,7 @@
 
 import type { TReadOnlyProperty } from "scenerystack/axon";
 import { Multilink } from "scenerystack/axon";
-import { Vector2 } from "scenerystack/dot";
+import type { Vector2 } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
 import { Node, Path, RichText, Text } from "scenerystack/scenery";
 import { ArrowNode, ShadedSphereNode } from "scenerystack/scenery-phet";
@@ -19,12 +19,9 @@ import { disposeOwnedChildren } from "../../../common/disposeOwnedChildren.js";
 import { FONTS } from "../../../common/SternGerlachViewConstants.js";
 import { StringManager } from "../../../i18n/StringManager.js";
 import SternGerlachColors from "../../../SternGerlachColors.js";
+import { EQUATOR_INCLINATION, projectToView, X_AXIS_OFFSET } from "./sphereProjection.js";
 
 const RADIUS = 58;
-/** Camera tip of the equator ellipse (radians). */
-const EQUATOR_INCLINATION = (10 * Math.PI) / 180;
-/** Azimuthal offset so +X is not edge-on (radians). */
-const X_AXIS_OFFSET = (20 * Math.PI) / 180;
 const AXIS_DASH = [3, 3];
 const LABEL_FONT = FONTS.RADIO_LABEL;
 const ANGLE_LABEL_FONT = FONTS.SUBHEADING;
@@ -198,16 +195,11 @@ export class DirectionSphereNode extends Node {
 
 /** Screen point on the tipped equator at azimuthal angle φ. */
 function pointOnEquator(phi: number): Vector2 {
-  return new Vector2(
-    RADIUS * Math.sin(phi + X_AXIS_OFFSET),
-    RADIUS * Math.cos(phi + X_AXIS_OFFSET) * Math.sin(EQUATOR_INCLINATION),
-  );
+  return projectToView(Math.cos(phi), Math.sin(phi), 0, RADIUS);
 }
 
 /** Screen point on the sphere for spherical (φ, θ). */
 function pointOnSphere(phi: number, theta: number): Vector2 {
-  return new Vector2(
-    RADIUS * Math.sin(phi + X_AXIS_OFFSET) * Math.sin(theta),
-    RADIUS * (-Math.cos(theta) + Math.cos(phi + X_AXIS_OFFSET) * Math.sin(EQUATOR_INCLINATION) * Math.sin(theta)),
-  );
+  const sinTheta = Math.sin(theta);
+  return projectToView(sinTheta * Math.cos(phi), sinTheta * Math.sin(phi), Math.cos(theta), RADIUS);
 }

@@ -122,6 +122,16 @@ export class StatePreparationAreaNode extends SternGerlachPanel {
       maxWidth: 220,
     });
 
+    // The readout's text is drawn, not in the parallel DOM; this paragraph carries it there.
+    const readout = new VBox({
+      align: "left",
+      spacing: SPACING.CAPTION,
+      children: [statusText, ketText, probabilityText],
+    });
+    const describeReadout = () => {
+      readout.accessibleParagraph = [statusText.string, probabilityText.string].filter((text) => text !== "").join(" ");
+    };
+
     const update = () => {
       const system = model.systemProperty.value;
       const setting = model.initialStateProperty.value;
@@ -133,6 +143,7 @@ export class StatePreparationAreaNode extends SternGerlachPanel {
         ketText.string = "";
         probabilityText.string = "";
         statusText.string = stateStrings.unknownHiddenStringProperty.value;
+        describeReadout();
         return;
       }
       if (state) {
@@ -141,6 +152,7 @@ export class StatePreparationAreaNode extends SternGerlachPanel {
         const probs = computationalProbabilities(state, system.stateCount);
         probabilityText.string = formatProbabilities(probs, system, stateStrings);
         statusText.string = "";
+        describeReadout();
         return;
       }
       // Random mixture.
@@ -150,6 +162,7 @@ export class StatePreparationAreaNode extends SternGerlachPanel {
       const probs = Array.from({ length: system.stateCount }, () => equal);
       probabilityText.string = formatProbabilities(probs, system, stateStrings);
       statusText.string = stateStrings.randomMixtureStringProperty.value;
+      describeReadout();
     };
 
     model.initialStateProperty.link(update);
@@ -172,14 +185,7 @@ export class StatePreparationAreaNode extends SternGerlachPanel {
         new HBox({
           spacing: SPACING.STATE_SECTIONS,
           align: "top",
-          children: [
-            blochWrapper,
-            new VBox({
-              align: "left",
-              spacing: SPACING.CAPTION,
-              children: [statusText, ketText, probabilityText],
-            }),
-          ],
+          children: [blochWrapper, readout],
         }),
       ],
     });

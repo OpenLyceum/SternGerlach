@@ -141,7 +141,7 @@ describe("ExperimentAreaNode child disposal", () => {
     const { model } = customModelWithView();
     const builderStrings = StringManager.getInstance().getSimA11yStrings().builder;
     const portPattern = builderStrings.outputPortPatternStringProperty;
-    const deleteName = builderStrings.deleteDeviceButtonStringProperty;
+    const deleteName = builderStrings.deleteDevicePatternStringProperty;
 
     const baselinePort = listenerCount(portPattern);
     const baselineDelete = listenerCount(deleteName);
